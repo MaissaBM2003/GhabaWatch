@@ -1,0 +1,64 @@
+project: GhabaWatch
+module: post_incendie_alerte
+study_year: 2026
+crs:
+  geographic: EPSG:4326
+  metric: EPSG:32632
+areas:
+  jendouba: {name: Jendouba nord, west: 8.55, east: 9.05, south: 36.55, north: 37.00}
+  jebel_bargou: {name: Jebel Bargou, west: 9.45, east: 9.75, south: 35.95, north: 36.20}
+paths:
+  data: data/06-post-incendie-alerte
+  outputs: outputs
+  aoi: processed/ghabawatch_bargou_aoi.geojson
+  villages_input: raw/osm/villages.geojson
+  villages: processed/villages.geojson
+  sentinel2: raw/sentinel2/fire_01
+  history: processed/alerts.sqlite3
+logging: INFO
+firms:
+  dates: ['2026-06-01', '2026-08-31']
+  files:
+    N20: fire_archive_J1V-C2_860488.csv
+    N21: fire_archive_J2V-C2_860489.csv
+event:
+  id: bargou_2026_08
+  zone: jebel_bargou
+  dates: ['2026-08-27', '2026-08-31']
+  type: 0
+  aoi_buffer_m: 1000
+  filename: ghabawatch_bargou_2026_08_27_31.csv
+sentinel2:
+  product: L2A
+  nir_band: B8A
+  swir_band: B12
+  resolution_m: 20
+  max_cloud_cover: 20
+  min_valid_fraction: 0.65
+  scl_keep: [4, 5]
+  before: ['2026-08-10', '2026-08-26']
+  after: ['2026-09-01', '2026-09-15']
+  catalogue: https://catalogue.dataspace.copernicus.eu/odata/v1/Products
+  download: https://download.dataspace.copernicus.eu/odata/v1/Products
+  token_url: https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token
+severity:
+  thresholds: [-0.10, 0.10, 0.27, 0.44, 0.66]
+  labels: [Gain possible, Faible changement, Faible, Modérée faible, Modérée forte, Forte]
+  colors: ['#287c55', '#d8ded3', '#f6cf55', '#ed9437', '#d44830', '#811e35']
+alert:
+  distance_threshold_m: 2000
+  lookback_hours: 24
+  max_source_age_hours: 6
+  confidence: [low, nominal, high, unknown]
+  dry_run: true
+  mode: LIVE_DRY_RUN
+  overpass: https://overpass-api.de/api/interpreter
+  village_cache_days: 30
+  viirs: https://services9.arcgis.com/RHVPKKiFTONKtxq3/ArcGIS/rest/services/Satellite_VIIRS_Thermal_Hotspots_and_Fire_Activity/FeatureServer/0
+arcgis:
+  group: GhabaWatch
+  group_id:
+  layers:
+    Severity: {title: GW_PostFire_Severity, item_id: null}
+    Villages: {title: GW_PostFire_Villages, item_id: null}
+    Alerts: {title: GW_PostFire_Alerts, item_id: null}
