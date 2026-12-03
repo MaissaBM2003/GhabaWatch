@@ -1,0 +1,5 @@
+!.env.example
+outputs/*
+!outputs/.gitkeep
+.pytest_cache/
+.venv*/
