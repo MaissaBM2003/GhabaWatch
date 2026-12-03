@@ -4,38 +4,14 @@ from datetime import date
 import logging
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-from matplotlib.colors import BoundaryNorm, ListedColormap
 import numpy as np
-from rasterio.plot import plotting_extent
 
+from .burn_figures import event_hotspots, render
 from .classify_severity import classify, polygons, statistics
 from .compute_dnbr import dnbr, nbr
 from .config import data_dir, load_settings, output_dir, write_geojson, write_json
 from .download_sentinel2 import load_aoi
 from .preprocess import find_acquisition, preprocess, target_grid, write_raster
-
-
-def plot_outputs(output: Path, grid, first, second, classified, severity: dict) -> None:
-    extent = plotting_extent(first, grid.transform)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5), layout="constrained")
-    for ax, array, title in zip(axes, (first, second), ("NBR avant", "NBR après")):
-        image = ax.imshow(array, extent=extent, cmap="BrBG", vmin=-1, vmax=1)
-        ax.set_title(title)
-        ax.set_xlabel("Est (m)")
-    axes[0].set_ylabel("Nord (m)")
-    fig.colorbar(image, ax=axes, shrink=0.7, label="NBR")
-    fig.savefig(output / "before_after_comparison.png", dpi=160, bbox_inches="tight")
-    plt.close(fig)
-    fig, ax = plt.subplots(figsize=(8, 6), layout="constrained")
-    cmap = ListedColormap(severity["colors"])
-    image = ax.imshow(np.ma.masked_equal(classified, 0), extent=extent, cmap=cmap,
-                      norm=BoundaryNorm(np.arange(0.5, 7), cmap.N))
-    bar = fig.colorbar(image, ax=ax, ticks=range(1, 7))
-    bar.ax.set_yticklabels(severity["labels"])
-    ax.set(title="Classes indicatives de dNBR", xlabel="Est (m)", ylabel="Nord (m)")
-    fig.savefig(output / "burn_severity.png", dpi=160, bbox_inches="tight")
-    plt.close(fig)
 
 
 def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
@@ -80,7 +56,6 @@ def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
     table = statistics(classified, grid, severity).assign(**event)
     table.to_csv(output / "burn_statistics.csv", index=False)
     write_geojson(output / "burn_severity.geojson", polygons(classified, grid, severity, event))
-    plot_outputs(output, grid, *indices, classified, severity)
     metadata = event | {"before": first.metadata, "after": second.metadata, "quality": quality,
                         "reported_containment_date": settings["event"]["reported_containment_date"],
                         "severity": severity, "validation": "indicative_unvalidated",
@@ -88,7 +63,9 @@ def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
     write_json(output / "burn_analysis_metadata.json", metadata)
     write_json(output / "preprocessing_quality.json", quality)
     logging.info("Couverture valide commune : %.1f %%", quality["valid_fraction"] * 100)
-    return metadata
+    paths = render(output, grid, *indices, difference, classified, area, metadata, event_hotspots(settings))
+    write_json(Path(next(iter(paths.values()))).parent / "burn_figures.json", paths)
+    return metadata | {"figures": paths}
 
 
 def main() -> None:

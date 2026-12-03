@@ -20,9 +20,21 @@ flowchart LR
 
 ## Appliquer après autorisation
 
+Préparer le paquet local et examiner les deux aperçus. Les GeoJSON sont en EPSG:4326 et incluent les clés stables `gw_key`. Les fichiers de définition donnent les types, les emprises, les crédits et la symbologie.
+
 ```powershell
-& $py -m scripts.publish_arcgis --layer Villages --apply
-& $py -m scripts.publish_arcgis --layer Severity --apply
+& $py -m scripts.prepare_publication
+& $py -m scripts.publish_arcgis --layer Villages --input outputs/publication/GW_PostFire_Villages.geojson
+& $py -m scripts.publish_arcgis --layer Severity --input outputs/publication/GW_PostFire_Severity.geojson
+& $py -m scripts.publish_arcgis --layer Villages --check-access
+& $py -m scripts.publish_arcgis --layer Severity --check-access
+# Après autorisation, pour une nouvelle couche seulement
+& $py -m scripts.publish_arcgis --layer Villages --input outputs/publication/GW_PostFire_Villages.geojson --apply
+& $py -m scripts.publish_arcgis --layer Severity --input outputs/publication/GW_PostFire_Severity.geojson --apply
+# Pour un item existant déjà partagé, après configuration de son item_id et accord
+& $py -m scripts.publish_arcgis --layer Severity --input outputs/publication/GW_PostFire_Severity.geojson --apply --update --allow-shared-update
+
+# Le flux d’alertes possède un cycle de publication distinct
 & $py -m scripts.publish_arcgis --layer Alerts --apply
 # Pour un item déjà partagé, après autorisation explicite
 & $py -m scripts.publish_arcgis --layer Alerts --apply --update --allow-shared-update

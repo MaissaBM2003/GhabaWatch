@@ -34,7 +34,7 @@ py -3.13 -m venv .venv-module06
 $py = (Resolve-Path ./.venv-module06/Scripts/python.exe).Path
 & $py -m pip install -r requirements.txt
 & $py -m pip check
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # Seulement pour les commandes ArcGIS authentifiées
 & $py -m pip install arcgis
 ```
@@ -62,21 +62,20 @@ Remove-Item Env:GW_RUN_LIVE_TESTS
 
 En cas d’accès Overpass indisponible, le module accepte l’export local `raw/osm/villages.geojson` ou un fichier passé à `scripts.download_villages --local`. Le guide de démonstration détaille la procédure Overpass Turbo.
 
-### Acquisition et traitement Sentinel-2
+### Validation et cartographie Sentinel-2
 
-Le catalogue public fournit une liste classée des paires. Le classement privilégie une paire en ligne, une couverture complète, une tuile commune et la proximité de l’événement, puis exploite la nébulosité de la tuile. Le contrôle local SCL intervient au traitement. La paire préliminaire de la tuile 32SNE utilise les scènes du 25 août et du 3 septembre. Le périmètre du feu évoluait encore le 1er septembre et le feu a été signalé comme contenu le 2 septembre. Le contrôle satellitaire des détections en septembre nécessite un extrait FIRMS supplémentaire. [Dépêche TAP du 1er septembre](https://www.tap.info.tn/ar/ويب-سيت-أخر-الأخبار-Portal-Top-Slide/20538035-سليانة-تواصل-جهود) · [Mosaïque FM du 2 septembre](https://www.mosaiquefm.net/mobile/fr/actualite-regional-tunisie/1528989/siliana-l-incendie-du-mont-bargou-sous-controle)
+Le bilan réel utilise Sentinel-2C du 25 août et Sentinel-2A du 3 septembre 2026, tuile 32SNE. Les deux produits L2A sont disponibles dans les dossiers locaux `raw/sentinel2/fire_01/before` et `after`. Le feu a été signalé comme contenu le 2 septembre. [Mosaïque FM du 2 septembre](https://www.mosaiquefm.net/mobile/fr/actualite-regional-tunisie/1528989/siliana-l-incendie-du-mont-bargou-sous-controle)
 
 ```powershell
-$before = 'b761d42a-6f77-425b-8798-a11549a1950b'
-$after = '62a854a4-6b40-4aa8-9318-45f6a854e3e2'
-& $py -m scripts.download_sentinel2 --download $before $after
-# Après contrôle de la taille et configuration du compte CDSE
-& $py -m scripts.download_sentinel2 --download $before $after --apply
-& $py -m scripts.run_burn_pipeline
-& $py -m scripts.publish_arcgis --layer Severity
+# Vérification et figures à partir des produits locaux existants
+& $py -m scripts.audit_burn
+& $py -m scripts.burn_figures
+& $py -m scripts.prepare_publication
+& $py -m scripts.publish_arcgis --layer Severity --input outputs/publication/GW_PostFire_Severity.geojson
+& $py -m scripts.publish_arcgis --layer Villages --input outputs/publication/GW_PostFire_Villages.geojson
 ```
 
-L’aperçu des actifs sélectionnés totalise environ 125 Mo. L’option `--archive` télécharge le produit entier dans un ZIP. Le repli manuel consiste à rechercher les identifiants ou noms de produits dans Copernicus Browser, puis à extraire un SAFE par sous-dossier `raw/sentinel2/fire_01/before` et `after`. En cas de changement de fenêtre, passer `--before AAAA-MM-JJ AAAA-MM-JJ` ou `--after AAAA-MM-JJ AAAA-MM-JJ` avec `--reason 'motif scientifique'`. [Copernicus Browser](https://browser.dataspace.copernicus.eu/) · [API CDSE OData](https://documentation.dataspace.copernicus.eu/APIs/OData.html)
+Pour reprendre le calcul depuis les SAFE locaux, lancer `& $py -m scripts.run_burn_pipeline`. L’option `--output` écrit une nouvelle exécution dans un dossier distinct. Le catalogue `scripts.download_sentinel2` reste disponible pour étudier une autre paire. [Copernicus Browser](https://documentation.dataspace.copernicus.eu/Applications/Browser.html) · [API CDSE OData](https://documentation.dataspace.copernicus.eu/APIs/OData.html)
 
 Pour des bandes analytiques exportées manuellement, ajouter un fichier `acquisition.json` dans chaque dossier. Exemple de structure à renseigner avec la provenance réelle :
 
@@ -104,11 +103,11 @@ $env:GW_ALERT_MODE = 'HISTORICAL_REPLAY'
 Remove-Item Env:GW_ALERT_MODE
 ```
 
-Les exports historiques sont dans `data/06-post-incendie-alerte/processed/`, les sorties de dNBR dans `outputs/burn/` et les alertes dans `outputs/alerts/<mode>/`. Les produits sources, bases SQLite, sorties et secrets restent locaux. La première exécution de 02 requiert une paire réelle ou des entrées de validation explicitement synthétiques.
+Les exports historiques sont dans `data/06-post-incendie-alerte/processed/`, les sorties dNBR et six figures dans `outputs/burn/`, et les alertes dans `outputs/alerts/<mode>/`. Les produits sources, bases SQLite, sorties et secrets restent locaux. Pour isoler une réexécution du notebook 02, définir `$env:GW_OUTPUT_DIR = (Join-Path $PWD 'outputs/validation/real_notebook')`, puis retirer cette variable. Les figures sont rendues en mémoire, écrites dans des fichiers temporaires et remplacées une fois le fichier fermé. Si un PNG de destination est bloqué, le journal signale le dossier alternatif et le notebook affiche les chemins effectivement enregistrés. La carte VIIRS utilise le CSV du notebook 01.
 
 ## Résultats et limites
 
-Les 4 362 lignes FIRMS se répartissent en 2 209 NOAA-20 et 2 153 NOAA-21. Les zones pilotes comptent 143 détections à Jendouba nord et 118 à Jebel Bargou. La sélection Bargou compte 107 points de type 0. La chronologie publiée corrobore l’événement et la date d’extinction reste inconnue. Les résultats Sentinel-2 opérationnels et les opérations ArcGIS authentifiées dépendent encore de l’accès externe.
+Les 4 362 lignes FIRMS se répartissent en 2 209 NOAA-20 et 2 153 NOAA-21. La sélection Bargou compte 107 points de type 0. Sur 96 138 pixels dans l’AOI, 95 836 sont valides aux deux dates (99,685868 %). Les 3 833,44 ha classés comprennent **2 090,12 ha de changement potentiellement associé au feu** (dNBR ≥ 0,10), dont **1 290,44 ha** de sévérité indicative modérée forte ou forte. Ces estimations satellitaires demandent une validation indépendante pour établir une superficie brûlée officielle. Les aperçus ArcGIS des deux couches ont été validés localement. La publication et le test SMTP nécessitent une autorisation.
 
 - [Sources et provenance](docs/DATA_SOURCES.md)
 - [Méthodologie et limites scientifiques](docs/METHODOLOGY.md)
