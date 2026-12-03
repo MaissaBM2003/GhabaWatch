@@ -1,4 +1,4 @@
-# GhabaWatch — Danger météo quotidien et portail citoyen
+﻿# GhabaWatch — Danger météo quotidien et portail citoyen
 
 Module de **GhabaWatch**, une plateforme de prévention des feux de forêt dans le Nord-Ouest tunisien, réalisée sur ArcGIS Online (projet du cours *Technologies web pour IDS*, SUP'COM, 2026).
 
@@ -10,7 +10,7 @@ Ce module calcule un **indice de danger météo de 0 à 100** pour chaque délé
 
 ![Portail GhabaWatch – Danger feu de forêt](portail.png)
 
-**Carte du danger météo, 10 août 2026** : un clic sur une délégation affiche l'indice, la température, l'humidité, le vent et les jours sans pluie.
+**Carte web dans Map Viewer, 10 août 2026** : les 7 délégations colorées selon le niveau de danger, avec les feux actifs VIIRS. Un clic sur une délégation affiche l'indice, la température, l'humidité, le vent et les jours sans pluie.
 
 ![Carte du danger météo par délégation, 10 août 2026](carte.png)
 
@@ -59,7 +59,7 @@ Le portail est une application ArcGIS Instant Apps (modèle Barre latérale) con
 
 ## Utilisation
 
-1. Ouvrir `GW_DangerMeteo.ipynb` dans Kaggle (Internet activé) ou Google Colab.
+1. Ouvrir `p2- meteo.ipynb` dans Kaggle (Internet activé) ou Google Colab.
 2. Dans la cellule « Paramètres », régler `NOM`, `UTILISATEUR` et `DATE_SIMULATION` (`None` pour aujourd'hui, ou une date `"AAAA-MM-JJ"`).
 3. Exécuter toutes les cellules. Le mot de passe ArcGIS est demandé au lancement, il n'est jamais enregistré.
 
@@ -68,13 +68,13 @@ Prérequis : un compte ArcGIS Online avec une couche des délégations nommée `
 ## Voir et tester (pour l'équipe)
 
 **1. Voir le résultat, sans rien installer**
-- Le Notebook s'affiche directement sur GitHub, avec ses tableaux de résultats : ouvrir `GW_DangerMeteo.ipynb`.
+- Le Notebook s'affiche directement sur GitHub, avec ses tableaux de résultats : ouvrir `p2- meteo.ipynb`.
 - Portail (connexion avec un compte SUP'COM) : https://supcom.maps.arcgis.com/apps/instant/sidebar/index.html?appid=17f1190174c04bedb033c6d39bcf52cb
 - Carte web : https://supcom.maps.arcgis.com/home/item.html?id=d20eade7e9024577b981e553743362de
 - Couche : https://supcom.maps.arcgis.com/home/item.html?id=6e86fe6dfea849bd9a4387b4467677ab
 
 **2. Relancer le calcul soi-même (Kaggle, environ 5 min)**
-1. Kaggle → Create → New Notebook → File → Import Notebook → `GW_DangerMeteo.ipynb`.
+1. Kaggle → Create → New Notebook → File → Import Notebook → `p2- meteo.ipynb`.
 2. Session options → Internet → On (compte Kaggle vérifié par téléphone).
 3. Dans la cellule « Paramètres », changer seulement :
    - `UTILISATEUR = "ton_compte_supcom"` ;
