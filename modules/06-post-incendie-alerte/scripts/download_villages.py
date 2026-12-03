@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import logging
 import math
+import os
 from pathlib import Path
 
 import geopandas as gpd
@@ -67,6 +68,9 @@ def normalize_villages(raw: dict, settings: dict) -> gpd.GeoDataFrame:
             if (osm_type not in {"node", "way", "relation"} or osm_id <= 0 or geometry is None
                     or geometry.is_empty or not all(map(math.isfinite, geometry.bounds))):
                 raise ValueError("Objet OSM incomplet")
+            west, south, east, north = geometry.bounds
+            if not (-180 <= west <= east <= 180 and -90 <= south <= north <= 90):
+                raise ValueError("Coordonnées OSM hors limites")
             point = make_valid(geometry).representative_point()
             if point.is_empty or not (-180 <= point.x <= 180 and -90 <= point.y <= 90):
                 raise ValueError("Coordonnées OSM invalides")
@@ -96,6 +100,32 @@ def normalize_villages(raw: dict, settings: dict) -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(retained, columns=[*COLUMNS, "geometry"], geometry="geometry", crs=4326)
 
 
+def read_hosted_villages(item_id: str, settings: dict) -> gpd.GeoDataFrame:
+    """Read the explicit Module 06 village item in ArcGIS Online Notebooks."""
+    from arcgis.gis import GIS
+
+    item = GIS("home").content.get(item_id)
+    if item is None or item.type != "Feature Service" or len(item.layers) != 1:
+        raise ValueError("Couche de villages ArcGIS inaccessible ou invalide")
+    layer = item.layers[0]
+    result = layer.query(where="1=1", out_fields=",".join(COLUMNS), out_sr=4326)
+    if result.features and result.spatial_reference.get("wkid") != 4326:
+        raise ValueError("La couche de villages ArcGIS doit renvoyer EPSG:4326")
+    rows = []
+    zones = zone_shapes(settings)
+    for feature in result.features:
+        attrs = feature.attributes
+        point = Point(feature.geometry["x"], feature.geometry["y"])
+        zone = attrs.get("zone")
+        if zone not in zones.index or not zones[zone].covers(point):
+            raise ValueError("Un village de la couche hébergée est hors des zones pilotes")
+        rows.append({key: attrs[key] for key in COLUMNS} | {"geometry": point})
+    villages = gpd.GeoDataFrame(rows, columns=[*COLUMNS, "geometry"], geometry="geometry", crs=4326)
+    if villages.village_id.isna().any() or villages.village_id.duplicated().any():
+        raise ValueError("Identifiants de villages hébergés manquants ou dupliqués")
+    return villages
+
+
 def load_villages(settings: dict, *, refresh: bool = False, local: Path | None = None) -> gpd.GeoDataFrame:
     directory = data_dir(settings)
     cache = directory / "raw/osm/overpass_cache.json"
@@ -103,6 +133,10 @@ def load_villages(settings: dict, *, refresh: bool = False, local: Path | None =
     query = overpass_query(settings)
     cfg = settings["alert"]
     now = datetime.now(timezone.utc).timestamp()
+    if not refresh and local is None and (item_id := os.getenv("GW_ARCGIS_VILLAGES_ITEM_ID")):
+        villages = read_hosted_villages(item_id, settings)
+        write_geojson(directory / settings["paths"]["villages"], villages)
+        return villages
     if local is not None:
         raw = json.loads(local.read_text(encoding="utf-8-sig"))
     elif not refresh and cache.exists() and (now - cache.stat().st_mtime) < cfg["village_cache_days"] * 86400:

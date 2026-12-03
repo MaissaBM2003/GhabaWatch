@@ -34,6 +34,7 @@ def discover(settings: dict, session, periods: dict | None = None) -> list[dict]
     cfg = settings["sentinel2"]
     aoi = load_aoi(settings)
     event = settings["event"]["dates"]
+    earliest_after = settings["event"]["earliest_postfire_date"]
     records = []
     for period, (start, end) in (periods or {key: cfg[key] for key in ("before", "after")}).items():
         until = date.fromisoformat(end) + timedelta(days=1)
@@ -66,6 +67,8 @@ def discover(settings: dict, session, periods: dict | None = None) -> list[dict]
                     footprint=footprint.wkt, aoi_fraction=aoi.intersection(footprint).area / aoi.area,
                     online=bool(item.get("Online")), gap_days=abs((date.fromisoformat(acquired[:10])
                                                                  - date.fromisoformat(boundary)).days),
+                    eligible_for_pair=(acquired[:10] < event[0] if period == "before"
+                                       else acquired[:10] >= earliest_after),
                     window_start=start, window_end=end,
                 ))
             url, params = page.get("@odata.nextLink"), {}
@@ -75,15 +78,15 @@ def discover(settings: dict, session, periods: dict | None = None) -> list[dict]
 
     def score(row):
         cloud = row["cloud_cover"] if row["cloud_cover"] is not None else 100
-        return (not row["online"], row["aoi_fraction"] < 0.99999,
+        return (not row["eligible_for_pair"], not row["online"], row["aoi_fraction"] < 0.99999,
                 cloud > cfg["max_cloud_cover"], row["gap_days"], cloud, row["name"])
 
-    pairs = product([r for r in records if r["period"] == "before"],
-                    [r for r in records if r["period"] == "after"])
+    pairs = product([r for r in records if r["period"] == "before" and r["eligible_for_pair"]],
+                    [r for r in records if r["period"] == "after" and r["eligible_for_pair"]])
     best = min(pairs, key=lambda pair: (
         sum(not r["online"] for r in pair), sum(r["aoi_fraction"] < 0.99999 for r in pair),
         not pair[0]["tile"] or pair[0]["tile"] != pair[1]["tile"],
-        *(sum(score(r)[i] for r in pair) for i in (2, 3, 4)), pair[0]["name"], pair[1]["name"],
+        *(sum(score(r)[i] for r in pair) for i in (3, 4, 5)), pair[0]["name"], pair[1]["name"],
     ), default=())
     selected = {row["product_id"] for row in best}
     for row in records:
@@ -95,7 +98,8 @@ def discover(settings: dict, session, periods: dict | None = None) -> list[dict]
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(records, columns=["rank", "period", "preferred_pair", "product_id", "name", "acquisition",
                                   "platform", "tile", "level", "cloud_cover", "size_bytes", "footprint",
-                                  "aoi_fraction", "online", "gap_days", "window_start", "window_end"]).to_csv(
+                                  "aoi_fraction", "online", "eligible_for_pair", "gap_days",
+                                  "window_start", "window_end"]).to_csv(
                                       path, index=False)
     return records
 
@@ -206,9 +210,19 @@ def download(settings: dict, session, row: dict, *, apply: bool, archive: bool =
     if not re.fullmatch(r"[\w.-]+\.SAFE", name) or row["period"] not in {"before", "after"}:
         raise ValueError("Produit CDSE invalide")
     root = data_dir(settings) / settings["paths"]["sentinel2"] / row["period"]
-    if (root / name / "ghabawatch_download.json").is_file():
-        logging.info("Produit déjà acquis : %s", name)
-        return
+    manifest = root / name / "ghabawatch_download.json"
+    if manifest.is_file():
+        from .preprocess import find_acquisition
+
+        try:
+            scene = find_acquisition(root / name, cfg)
+            cached = scene.metadata["cdse"]
+            if (cached["product_id"] == str(product_id)
+                    and all(path.is_file() and path.stat().st_size > 0 for path in scene.bands.values())):
+                logging.info("Produit déjà acquis : %s", name)
+                return
+        except (OSError, KeyError, ValueError):
+            logging.warning("Cache SAFE incomplet : %s", name)
     if not row["online"]:
         raise ValueError(f"Produit hors ligne : {name}")
     url = f"{cfg['download']}({product_id})"
@@ -221,8 +235,7 @@ def download(settings: dict, session, row: dict, *, apply: bool, archive: bool =
     checksums = {asset: transfer(session, href, root / asset, bearer, size) for asset, href, size in assets}
     if archive:
         extract_safe(root / assets[0][0], root, name)
-    write_json(root / name / "ghabawatch_download.json",
-               row | {"download_mode": "archive" if archive else "assets", "sha256": checksums})
+    write_json(manifest, row | {"download_mode": "archive" if archive else "assets", "sha256": checksums})
 
 
 def main() -> None:
@@ -244,7 +257,8 @@ def main() -> None:
     with http_session() as session:
         records = discover(settings, session, periods)
         write_json(data_dir(settings) / "processed/sentinel2_search.json",
-                   {"windows": periods, "reason": args.reason, "candidates": len(records)})
+                   {"windows": periods, "reason": args.reason, "candidates": len(records),
+                    "earliest_postfire_date": settings["event"]["earliest_postfire_date"]})
         for row in records:
             print(row["rank"], row["period"], row["acquisition"], row["product_id"], row["name"])
         if args.download:

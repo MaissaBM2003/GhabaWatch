@@ -29,7 +29,7 @@ def data_dir(settings: dict) -> Path:
 
 
 def output_dir(settings: dict) -> Path:
-    return MODULE / settings["paths"]["outputs"]
+    return Path(os.environ.get("GW_OUTPUT_DIR") or MODULE / settings["paths"]["outputs"])
 
 
 def zone_shapes(settings: dict, buffer_m: float = 0) -> gpd.GeoSeries:

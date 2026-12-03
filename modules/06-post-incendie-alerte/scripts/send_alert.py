@@ -1,5 +1,5 @@
 """Format academic alerts and submit using authenticated TLS SMTP."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from email.message import EmailMessage
 import os
 import smtplib
@@ -11,7 +11,7 @@ class SMTPSettings:
     host: str
     port: int
     user: str
-    password: str
+    password: str = field(repr=False)
     recipient: str
     security: str
 
@@ -49,21 +49,25 @@ def message(alert: dict, config: SMTPSettings | None = None) -> EmailMessage:
 
 def submit(mail: EmailMessage, config: SMTPSettings) -> None:
     context = ssl.create_default_context()
-    if config.security == "tls":
-        server = smtplib.SMTP_SSL(config.host, config.port, timeout=25, context=context)
-    else:
-        server = smtplib.SMTP(config.host, config.port, timeout=25)
+    server = None
     try:
-        if config.security == "starttls":
-            server.ehlo()
-            server.starttls(context=context)
-            server.ehlo()
-        server.login(config.user, config.password)
+        try:
+            if config.security == "tls":
+                server = smtplib.SMTP_SSL(config.host, config.port, timeout=25, context=context)
+            else:
+                server = smtplib.SMTP(config.host, config.port, timeout=25)
+                server.ehlo()
+                server.starttls(context=context)
+                server.ehlo()
+            server.login(config.user, config.password)
+        except (smtplib.SMTPServerDisconnected, TimeoutError, ConnectionError, ssl.SSLError) as exc:
+            raise smtplib.SMTPConnectError(421, b"SMTP transport unavailable before submission") from exc
         if server.send_message(mail):
             raise smtplib.SMTPRecipientsRefused({})
     finally:
         # QUIT failure after DATA acceptance must not turn an accepted delivery into a retry.
-        try:
-            server.quit()
-        except (OSError, smtplib.SMTPException):
-            server.close()
+        if server is not None:
+            try:
+                server.quit()
+            except (OSError, smtplib.SMTPException):
+                server.close()

@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import hashlib
+import json
 import logging
 from pathlib import Path
 
@@ -159,7 +160,7 @@ def fetch_live(settings: dict, now: datetime | None = None, session=None) -> tup
         status = {"status": "ok" if len(fires) else "ok_empty", "detected": len(fires),
                   "updated_utc": updated.isoformat(), "queried_utc": now.isoformat()}
         write_json(data_dir(settings) / "raw/viirs_live/latest_success.json",
-                   status | {"records": fires.to_json(drop_id=True)})
+                   status | {"records": json.loads(fires.to_json(drop_id=True))})
         logging.info("Living Atlas : %s", status)
         return fires, status
     except (requests.RequestException, KeyError, ValueError, TypeError, StopIteration) as error:

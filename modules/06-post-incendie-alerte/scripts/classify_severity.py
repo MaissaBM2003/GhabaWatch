@@ -10,7 +10,7 @@ from .preprocess import Grid
 
 
 def classify(data: np.ndarray, thresholds: list[float]) -> np.ndarray:
-    levels = np.asarray(thresholds, dtype=data.dtype)
+    levels = np.asarray(thresholds, dtype=np.result_type(data.dtype, np.float32))
     if (len(levels) != 5 or not np.isfinite(levels).all() or not (np.diff(levels) > 0).all()):
         raise ValueError("Cinq seuils de sévérité croissants sont requis")
     valid = np.isfinite(data)

@@ -38,6 +38,8 @@ def explore(settings: dict) -> dict:
     metadata = {
         "event_id": event["id"], "first_observed_date": fire.acq_date.min(),
         "last_observed_date": fire.acq_date.max(), "end_date_confirmed": False,
+        "reported_containment_date": event["reported_containment_date"],
+        "containment_source": event["containment_source"],
         "archive_end_date": data.acq_date.max(), "archive_rows": int(inventory.lignes.sum()),
         "exact_duplicates_removed": int(inventory.lignes.sum() - len(data)),
         "detections": len(fire), "confidence": {label: int(counts.get(code, 0)) for label, code in

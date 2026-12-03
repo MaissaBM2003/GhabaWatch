@@ -46,6 +46,7 @@ def run(settings: dict, mode: str | None = None, *, approved: bool = False,
         smtp = SMTPSettings.from_env()
     output = output_dir(settings) / "alerts" / mode.lower()
     health = {"status": "synthetic", "mode": mode}
+    write_json(output / "run_summary.json", {"status": "started", "mode": mode})
     if mode == "SYNTHETIC_TEST":
         fires, villages = synthetic(settings, distance)
     else:

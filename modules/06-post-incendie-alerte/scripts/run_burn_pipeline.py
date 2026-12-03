@@ -40,11 +40,15 @@ def plot_outputs(output: Path, grid, first, second, classified, severity: dict) 
 
 def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
     cfg = settings["sentinel2"]
+    write_json(output / "preprocessing_quality.json", {"accepted": False, "status": "started"})
     first, second = find_acquisition(before, cfg), find_acquisition(after, cfg)
     dates = [date.fromisoformat(a.metadata["acquisition_utc"][:10]) for a in (first, second)]
     events = [date.fromisoformat(stamp) for stamp in settings["event"]["dates"]]
     if not dates[0] < events[0] <= events[1] < dates[1]:
         raise ValueError("Les acquisitions doivent encadrer les observations de l’événement")
+    minimum_after = settings["event"]["earliest_postfire_date"]
+    if dates[1] < date.fromisoformat(minimum_after):
+        raise ValueError(f"La scène après doit être acquise à partir du {minimum_after} d’après la chronologie")
     grid, area = target_grid(load_aoi(settings), settings["crs"]["metric"], cfg["resolution_m"])
     aligned = [preprocess(acq, grid, area, cfg) for acq in (first, second)]
     indices = [nbr(pair[cfg["nir_band"]], pair[cfg["swir_band"]], area) for pair in aligned]
@@ -59,8 +63,8 @@ def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
         "crs": str(grid.crs), "pixel_hectares": grid.pixel_hectares,
     }
     quality["accepted"] = bool(common.any() and quality["valid_fraction"] >= cfg["min_valid_fraction"])
-    write_json(output / "preprocessing_quality.json", quality)
     if not quality["accepted"]:
+        write_json(output / "preprocessing_quality.json", quality)
         raise ValueError(f"Paire rejetée : {quality['valid_fraction']:.1%} de pixels valides communs")
     severity = settings["severity"]
     classified = classify(difference, severity["thresholds"])
@@ -78,9 +82,11 @@ def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
     write_geojson(output / "burn_severity.geojson", polygons(classified, grid, severity, event))
     plot_outputs(output, grid, *indices, classified, severity)
     metadata = event | {"before": first.metadata, "after": second.metadata, "quality": quality,
+                        "reported_containment_date": settings["event"]["reported_containment_date"],
                         "severity": severity, "validation": "indicative_unvalidated",
                         "interpretation": "Changements spectraux et classes indicatives"}
     write_json(output / "burn_analysis_metadata.json", metadata)
+    write_json(output / "preprocessing_quality.json", quality)
     logging.info("Couverture valide commune : %.1f %%", quality["valid_fraction"] * 100)
     return metadata
 

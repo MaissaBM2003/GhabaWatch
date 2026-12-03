@@ -25,6 +25,9 @@ event:
   id: bargou_2026_08
   zone: jebel_bargou
   dates: ['2026-08-27', '2026-08-31']
+  reported_containment_date: '2026-09-02'
+  earliest_postfire_date: '2026-09-03'
+  containment_source: https://www.mosaiquefm.net/mobile/fr/actualite-regional-tunisie/1528989/siliana-l-incendie-du-mont-bargou-sous-controle
   type: 0
   aoi_buffer_m: 1000
   filename: ghabawatch_bargou_2026_08_27_31.csv

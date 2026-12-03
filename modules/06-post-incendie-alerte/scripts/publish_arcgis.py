@@ -255,7 +255,10 @@ def main() -> None:
             parser.error("Une exécution VIIRS réussie doit accompagner les alertes à publier")
     if args.apply and args.layer == "Severity":
         quality = json.loads(path.with_name("preprocessing_quality.json").read_text(encoding="utf-8"))
-        if not quality.get("accepted"):
+        metadata = json.loads(path.with_name("burn_analysis_metadata.json").read_text(encoding="utf-8"))
+        if not quality.get("accepted") or any(
+            "synthetic" in metadata[phase]["source"].casefold() for phase in ("before", "after")
+        ):
             parser.error("Les données Sentinel-2 doivent passer le contrôle qualité")
     definition, records = prepare(settings, args.layer, path, allow_replay=args.allow_replay)
     print(json.dumps({"mode": "apply" if args.apply else "preview", "file": str(path), "features": len(records),
