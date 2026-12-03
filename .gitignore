@@ -24,3 +24,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Réglages personnels de Claude Code
+.claude/settings.local.json
