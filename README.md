@@ -13,7 +13,7 @@ Système de coordonnées : **WGS 84 (EPSG:4326)**.
 
 ## Ce module
 
-Ce dépôt contient le module **« Signalement citoyen et sensibilisation »**, indépendant des autres modules de l'équipe :
+Le module **« Signalement citoyen et sensibilisation »** se trouve dans `modules/01-signalement/`. Il est indépendant des autres modules de l'équipe :
 
 1. **Formulaire Survey123 « Signaler un feu »** (XLSForm) : photo, position GPS, type de feu, gravité, date/heure, commentaire, et champ de validation par un agent forestier.
 2. **Carte Field Maps** pour les agents forestiers sur le terrain.
@@ -25,15 +25,21 @@ Ce dépôt contient le module **« Signalement citoyen et sensibilisation »**, 
 
 ```
 GhabaWatch/
-├── survey123/   # Formulaire XLSForm « Signaler un feu »
-├── fieldmaps/   # Configuration et documentation de la carte Field Maps
-├── dashboard/   # Conception du tableau de bord ArcGIS Dashboards
-├── storymap/    # Textes et médias de la StoryMap de sensibilisation
-├── scripts/     # Scripts Python (génération de signalements de test, etc.)
-├── data/        # Données locales — non versionné (voir .gitignore)
+├── modules/
+│   └── 01-signalement/   # Module « Signalement citoyen et sensibilisation »
+│       ├── survey123/    # Formulaire XLSForm « Signaler un feu »
+│       ├── fieldmaps/    # Configuration et documentation de la carte Field Maps
+│       ├── dashboard/    # Conception du tableau de bord ArcGIS Dashboards
+│       ├── storymap/     # Textes et médias de la StoryMap de sensibilisation
+│       └── scripts/      # Scripts Python (génération de signalements de test, etc.)
+├── data/                 # Données locales — non versionné (voir .gitignore)
+├── .gitattributes
+├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
+
+Chaque module de l'équipe a son propre dossier sous `modules/`. L'environnement Python (`requirements.txt`, `.venv`) est commun et reste à la racine.
 
 ## Installation de l'environnement
 
@@ -41,6 +47,7 @@ Prérequis : **Python 3.11** (3.10 à 3.12 acceptés) et **Git**.
 
 ```powershell
 # 1. Cloner le dépôt puis se placer dans le dossier
+git clone https://github.com/MaissaBM2003/GhabaWatch.git
 cd GhabaWatch
 
 # 2. Créer et activer l'environnement virtuel
