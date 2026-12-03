@@ -1,0 +1,140 @@
+{
+  "branch": "hadil",
+  "date": "2026-12-03",
+  "kind": "REAL_DATA_RESULTS",
+  "rf_validation": {
+    "n": 233325,
+    "positives": 21,
+    "threshold": 0.12735429340143634,
+    "precision": 0.0025031289111389237,
+    "recall": 0.09523809523809523,
+    "f1": 0.004878048780487805,
+    "average_precision": 0.000333259083549174,
+    "confusion_matrix": [
+      [
+        232507,
+        797
+      ],
+      [
+        19,
+        2
+      ]
+    ],
+    "confusion_order": "lignes observé [0,1], colonnes prédit [0,1]",
+    "brier": 0.000488966437141479,
+    "reliability_bins": [
+      {
+        "score_min": 0.0,
+        "score_max": 0.1,
+        "n": 231422,
+        "positives": 19,
+        "mean_score": 0.00666335701159241,
+        "observed_frequency": 8.210109669780747e-05
+      },
+      {
+        "score_min": 0.1,
+        "score_max": 0.2,
+        "n": 1824,
+        "positives": 2,
+        "mean_score": 0.12597674594964012,
+        "observed_frequency": 0.0010964912280701754
+      },
+      {
+        "score_min": 0.2,
+        "score_max": 0.30000000000000004,
+        "n": 76,
+        "positives": 0,
+        "mean_score": 0.21317018816459277,
+        "observed_frequency": 0.0
+      },
+      {
+        "score_min": 0.30000000000000004,
+        "score_max": 0.4,
+        "n": 3,
+        "positives": 0,
+        "mean_score": 0.3012922933475167,
+        "observed_frequency": 0.0
+      }
+    ],
+    "rare_events": false,
+    "probability_interpretation": "Score de prototype ; tableau de fiabilité descriptif, sans preuve de calibration hors échantillon.",
+    "limitations": "Null = métrique indéfinie. Maille-jours dépendants ; plusieurs positifs peuvent représenter le même incendie."
+  },
+  "baseline_validation": {
+    "n": 233325,
+    "positives": 21,
+    "threshold": 0.00019429265330904674,
+    "precision": 9.000321440051431e-05,
+    "recall": 1.0,
+    "f1": 0.00017999022910184876,
+    "average_precision": 9.000321440051431e-05,
+    "confusion_matrix": [
+      [
+        0,
+        233304
+      ],
+      [
+        0,
+        21
+      ]
+    ],
+    "confusion_order": "lignes observé [0,1], colonnes prédit [0,1]",
+    "brier": 9.000599010897972e-05,
+    "reliability_bins": [
+      {
+        "score_min": 0.0,
+        "score_max": 0.1,
+        "n": 233325,
+        "positives": 21,
+        "mean_score": 0.00019429265330904674,
+        "observed_frequency": 9.000321440051431e-05
+      }
+    ],
+    "rare_events": false,
+    "probability_interpretation": "Score de prototype ; tableau de fiabilité descriptif, sans preuve de calibration hors échantillon.",
+    "limitations": "Null = métrique indéfinie. Maille-jours dépendants ; plusieurs positifs peuvent représenter le même incendie."
+  },
+  "test_2026": {
+    "status": "UNAVAILABLE",
+    "reason": "FIRMS public annual archive absent; no negative labels invented"
+  },
+  "exports": {
+    "dates_verified": [
+      "2026-08-28",
+      "2026-08-29"
+    ],
+    "polygons_per_date": [
+      1525,
+      1525
+    ],
+    "fixed_boundaries": [
+      0.006118443857824705,
+      0.01129099182639946,
+      0.019397183512266606,
+      0.03664963173198966
+    ],
+    "unchanged_model_sha256": "497db869c1d9d8408a6fbdd29474e047554e5d0c651055cafe1012913556a2dc",
+    "restored_date": "2026-08-28",
+    "geojson_valid": true,
+    "data_kind": "REAL WorldCover / ERA5 / NOAA20 2022–2025 training"
+  },
+  "tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "9",
+    "time": "5.974",
+    "timestamp": "2026-12-03T22:36:12.482167+01:00",
+    "hostname": "hadilkarous"
+  },
+  "notebook_executed_without_error": true,
+  "observations_status": {
+    "date_cible": "2026-08-28",
+    "covered_zones": [],
+    "count": 0,
+    "warning": "Un fichier vide ne signifie pas zéro détection si la zone n'est pas couverte."
+  },
+  "published_arcgis": false,
+  "committed_or_pushed": false
+}
