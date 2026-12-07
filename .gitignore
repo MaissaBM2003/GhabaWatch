@@ -25,5 +25,5 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# Réglages personnels de Claude Code
+# Réglages locaux de l'éditeur
 .claude/settings.local.json
