@@ -1,0 +1,46 @@
+membre,id,exigence_provisoire,statut,credit_implementation,preuve,reste_a_faire
+1,01.1,Formulaire Survey123 bilingue,IMPLEMENTED BUT NOT VERIFIED,1,"55898a9: survey123/GW_signaler_feu.xlsx, onglets survey/choices/settings","Valider installation, accès et soumission depuis un compte test"
+1,01.2,Signalements géolocalisés,VERIFIED WITH SYNTHETIC DATA,1,"XLSForm: geopoint localisation. generer_signalements_test.py:82,177. Export de 25 signalements fictifs","Vérifier GPS, pièces jointes et enregistrement de bout en bout"
+1,01.3,Traitement terrain dans Field Maps,BLOCKED BY EXTERNAL ACCESS,0.5,fieldmaps/README.md: GW_carte_agents et règles de validation déclarées,Confirmer accès et édition avec un rôle agent
+1,01.4,Dashboard de suivi,BLOCKED BY EXTERNAL ACCESS,0.5,dashboard/README.md: configuration et item déclaré,"Lire métadonnées, comparer vue et couche source"
+1,01.5,StoryMap de sensibilisation,BLOCKED BY EXTERNAL ACCESS,0.5,"storymap/README.md: contenu, item déclaré, intégration Survey123 restreinte",Tester depuis le compte du jury
+2,02.1,Acquisition météo prévision et archive,IMPLEMENTED BUT NOT VERIFIED,1,29ac29a: p2- meteo.ipynb cellule 9; sortie archive enregistrée par l’équipe,Rejeu autonome sans publication et contrôle du fuseau
+2,02.2,Intégration Open-Meteo,IMPLEMENTED BUT NOT VERIFIED,1,"Cellule 9: endpoints forecast/archive, timeout 60 s",Tester réponses incomplètes et indisponibilité
+2,02.3,Danger météo quotidien,VERIFIED WITH SYNTHETIC DATA,1,Cellule 11: deux cas synthétiques recalculés 100 et 0; 7 valeurs historiques présentes dans la sortie versionnée,"Stabiliser seuils, unité de pluie, contrôle manquants et recalcul sur archive"
+2,02.4,Limites administratives et délégations,PARTIALLY IMPLEMENTED,0.5,Cellule 7: couche ArcGIS GW_Delegations_<nom> et 7 délégations; limites HDX déclarées,"Fournir date, licence de l’extrait exact, identifiants et géométries"
+2,02.5,Publication ArcGIS,BLOCKED BY EXTERNAL ACCESS,0.5,Cellules 13–19 et captures carte.png/portail.png; écriture et partage codés,Confirmer droits et items en lecture; remplacer la mise à jour destructive
+2,02.6,Portail public Experience Builder,PARTIALLY IMPLEMENTED,0.5,README et portail.png: substitution par ArcGIS Instant Apps,Obtenir accord sur la substitution ou livrer Experience Builder; vérifier accès jury
+2,02.7,Détections VIIRS dans la carte,BLOCKED BY EXTERNAL ACCESS,0.5,Cellule 17: URL FeatureServer/0 et web map; schéma public du service observé,Vérifier la carte et la fraîcheur régionale depuis un compte lecteur
+3,03.1,Analyse du réseau géographique,NOT IMPLEMENTED,0,"Aucun module, artefact ou commit d’intervention dans les refs examinées",Fournir graphe topologique et vitesses/coûts sourcés
+3,03.2,Identification des localités menacées,NOT IMPLEMENTED,0,M06 fournit un calcul de proximité géométrique; aucune consommation M03,Relier cas d’incident et localités au réseau
+3,03.3,Itinéraires d’intervention et d’évacuation,NOT IMPLEMENTED,0,"Aucun solveur, départ/arrivée ou export M03",Livrer un scénario routé avec obstacles et règles
+3,03.4,Accessibilité,NOT IMPLEMENTED,0,Aucune isochrone ou métrique de réseau M03,Définir puis vérifier temps d’accès et zones desservies
+3,03.5,Visualisation opérationnelle,NOT IMPLEMENTED,0,Aucun itinéraire ou interface propre au M03 identifié,Fournir carte et preuve indépendante
+4,04.1,Historique des feux et disponibilité de la cible,PARTIALLY IMPLEMENTED,0.5,"8befc1f: sources.py:192,221,247; docs/verification_reelle.json: NOAA-20 2022–2025, test 2026 indisponible",Obtenir archive 2026 couverte et vérité indépendante
+4,04.2,Construction de variables et cible maille-jour,VERIFIED WITH SYNTHETIC DATA,1,"dataset.py:11,50. Tests décalage J/J+1, couverture et doublons","Contrôler épisodes, indices de détection et données manquantes par zone"
+4,04.3,Prédicteurs météo et géographiques,VERIFIED WITH SYNTHETIC DATA,1,"common.py:9; sources.py:64,108,160. Grille forêt et météo par zone testées sur fixtures",Documenter la variabilité intra-zone et l’origine des produits
+4,04.4,Apprentissage et inférence de risque,VERIFIED WITH SYNTHETIC DATA,1,"model.py:63,119; 9 tests OK dont train/export intégrés sur données de test",Présenter score relatif; valider la calibration et le transfert
+4,04.5,Évaluation indépendante,PARTIALLY IMPLEMENTED,0.5,"dataset.py:76; model.py:127. Validation 2025 archivée, test 2026 vide",Évaluer modèle figé par année et bloc spatio-événementiel
+4,04.6,Carte de score,VERIFIED WITH SYNTHETIC DATA,1,"export.py:24,73. GeoJSON/PNG contrôlés en synthétique; preuve auteur de 1 525 polygones/date",Fournir exports réels contrôlables et intégration
+5,05.1,NDVI et végétation,IMPLEMENTED BUT NOT VERIFIED,1,"16a4e24: 01_telecharger_ndvi.py:76–121, Sentinel-2 L2A STAC","Fournir emprise, dates, calibration et exports réels"
+5,05.2,Indicateurs topographiques et routiers,VERIFIED WITH SYNTHETIC DATA,1,"02_telecharger_routes.py; 03_carte_risque.py:34,68,98. Plans inclinés et données synthétiques",Identifier le MNT et la provenance; contrôler bords de route
+5,05.3,Superposition pondérée,VERIFIED WITH SYNTHETIC DATA,1,"03_carte_risque.py:23–31,51,149. Classes et sensibilité vérifiées localement",Calibrer poids et seuils sur cas indépendants
+5,05.4,Couche de risque géographique,VERIFIED WITH SYNTHETIC DATA,1,"03_carte_risque.py:82–146,161. Exports du noyau contrôlés sur rasters synthétiques",Reproduire GeoTIFF 30 m et grille GeoJSON 500 m réels
+5,05.5,WFS et OpenLayers,BLOCKED BY EXTERNAL ACCESS,0.5,"openlayers/index.html:41,67,102–117; geoserver/docker-compose.yml. Exigence officielle conditionnelle",Vérifier GetCapabilities/GetFeature avec accès prévu et GeoServer de secours
+6,06.1,Archives FIRMS et AOI source,VERIFIED WITH REAL DATA,1,"explore_firms.py:12–59. 4 362 lignes, 107 détections Bargou, 0 doublon exact",Unifier AOI et empreinte avec le notebook 01
+6,06.2,Acquisition Sentinel-2 avant/après,VERIFIED WITH REAL DATA,1,"Deux SAFE locaux, UUID documentés, XML et 6 JP2 disponibles; 8 SHA-256 concordants",Conserver les manifestes et les licences dans le kit d’entrées
+6,06.3,"Calibration, grille, SCL et nodata",VERIFIED WITH REAL DATA,1,"preprocess.py:51–179; audit_burn.py:38,77; 95 836 pixels valides",Tester sensibilité masques et zones témoins
+6,06.4,Calcul NBR et dNBR,VERIFIED WITH REAL DATA,1,"compute_dnbr.py:7,21; notebook 02 rejoué. Raster dNBR identique par SHA-256",Figer l’AOI avant de retenir un chiffre de démonstration
+6,06.5,"Classes, surfaces et vectorisation",VERIFIED WITH REAL DATA,1,"classify_severity.py:12,28,37; 3 562 polygones, 0 pixel discordant",Calibrer gravité thématique avec un référentiel terrain
+6,06.6,Bilan d’un événement réel 2026,VERIFIED WITH REAL DATA,1,"AOI script: 2 090,12 ha de changement spectral ≥0,10; confirmation de l’événement par chronologie",Définir couverture et incertitude avant toute estimation globale
+6,06.7,Villages OpenStreetMap,VERIFIED WITH REAL DATA,1,"download_villages.py:48,129 et cache daté du 3/12. 60 points 51+9",Figer cache 60 et identifier clairement le repli de 46
+6,06.8,Source VIIRS et fraîcheur,VERIFIED WITH REAL DATA,1,download_fires.py:104. Requête régionale du 09/12/2026 à 17:01 UTC: résultat frais et vide; cas non vide simulé,Contrôler les cycles suivants et obtenir une preuve régionale live non vide
+6,06.9,Proximité strictement inférieure à 2 km,VERIFIED WITH REAL DATA,1,detect_nearby_fires.py:43–49. 25 paires réelles; cas limites synthétiques,Clarifier référentiel UTM et résolution du capteur
+6,06.10,Rejeu historique et mode synthétique,VERIFIED WITH REAL DATA,1,run_alert_pipeline.py:36. Deux rejeux sur données réelles; notebook 03 synthétique,Rendre le mode et la date visibles dans la carte
+6,06.11,"SQLite, doublons et reprises",VERIFIED WITH SYNTHETIC DATA,1,alert_storage.py; test_alerts.py. 25 doublons au second rejeu et états SMTP simulés,Valider stockage persistant et réconciliation des pending
+6,06.12,Notifications SMTP,BLOCKED BY EXTERNAL ACCESS,0.5,send_alert.py:50 et tests doublés. TLS et simulation vérifiés; livraison indisponible,"Prévoir une boîte autorisée, preuve d’acceptation et remise"
+6,06.13,Reproductibilité des trois notebooks,PARTIALLY IMPLEMENTED,0.5,02/03 et 01 indexé exécutés individuellement; séquence 01→02 change résultats,Restaurer source AOI commune et documenter kernel/variables
+6,06.14,Préparation locale ArcGIS,VERIFIED WITH REAL DATA,1,prepare_publication.py:14. Manifeste Severity 3 562 et Villages 60 reproductible,Ajouter traçabilité et validation des exports côté lecteur
+6,06.15,"Hébergement, partage et carte commune",BLOCKED BY EXTERNAL ACCESS,0.5,settings.yaml:61–67 IDs nuls; publication_manifest.json est local,"Vérifier IDs, métadonnées, accès du groupe et couches de la carte"
+6,06.16,Notebook hébergé et planification,PARTIALLY IMPLEMENTED,0.5,"docs/ARCGIS_DEPLOYMENT.md:47–57. Guide, CLI et notebook sans preuve de tâche","Vérifier runtime, workspace, crédits, tâche et supervision"
+6,06.17,Publication automatique du flux d’alertes,NOT IMPLEMENTED,0,run_alert_pipeline.py:36–112 écrit local; publish_arcgis.py est une commande séparée,"Orchestrer puis vérifier publication, fraîcheur et rollback"

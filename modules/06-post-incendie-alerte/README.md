@@ -32,35 +32,25 @@ Depuis la racine du dépôt, l’environnement dédié évite de modifier les d�
 Set-Location modules/06-post-incendie-alerte
 py -3.13 -m venv .venv-module06
 $py = (Resolve-Path ./.venv-module06/Scripts/python.exe).Path
-& $py -m pip install -r requirements.txt
+& $py -m pip install -r requirements.lock-win-py313.txt
 & $py -m pip check
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # Seulement pour les commandes ArcGIS authentifiées
 & $py -m pip install arcgis
 ```
 
-Dans le dépôt de travail existant, la commande `$py = (Resolve-Path ../../.venv/Scripts/python.exe).Path` sélectionne l’environnement déjà validé. `GW_DATA_DIR` et `GW_OUTPUT_DIR` permettent de placer les données et les sorties dans un espace de travail persistant. Le YAML centralise les zones, dates, seuils, chemins, critères de masquage et identifiants ArcGIS. Les secrets viennent de l’environnement ou du fichier local `.env`.
+Dans le dépôt de travail existant, `$py = (Resolve-Path ../../.venv/Scripts/python.exe).Path` sélectionne l’environnement déjà validé. Le verrou couvre les dépendances locales de calcul et de test sur Windows x64, Python 3.13.5. Sur une autre plateforme, partir de `requirements.txt` et vérifier les versions et la suite. Le SDK ArcGIS est géré séparément. `GW_DATA_DIR` et `GW_OUTPUT_DIR` isolent les données et les sorties. Le YAML centralise les paramètres scientifiques et les cibles ArcGIS. Les secrets sont injectés par l’environnement ou un fichier local `.env` exclu par Git.
 
 ## Exécution
 
-Depuis le dossier du module, après avoir placé les deux archives d’origine dans `../../data/06-post-incendie-alerte/raw/firms/` :
+Depuis le dossier du module, le parcours de démonstration utilise les archives FIRMS et les SAFE locaux. Il crée un espace temporaire et un dossier de livrables choisi par l’utilisateur.
 
 ```powershell
-& $py -m scripts.explore_firms
-& $py -m scripts.download_sentinel2
-& $py -m scripts.download_villages --refresh
-& $py -m scripts.run_alert_pipeline --mode HISTORICAL_REPLAY
-& $py -m scripts.run_alert_pipeline --mode LIVE_DRY_RUN
-& $py -m scripts.run_alert_pipeline --mode SYNTHETIC_TEST
-& $py -m scripts.publish_arcgis --layer Villages
-& $py -m pytest -q
-# Tests publics, sélection explicite
-$env:GW_RUN_LIVE_TESTS = '1'
-& $py -m pytest -q -m live
-Remove-Item Env:GW_RUN_LIVE_TESTS
+$pak = Join-Path $PWD ('outputs/demo-' + [guid]::NewGuid())
+& $py -m scripts.demonstrate --package $pak --verify-notebooks
 ```
 
-En cas d’accès Overpass indisponible, le module accepte l’export local `raw/osm/villages.geojson` ou un fichier passé à `scripts.download_villages --local`. Le guide de démonstration détaille la procédure Overpass Turbo.
+Le rejeu historique vérifie l’instantané versionnable de 60 points OSM normalisés et ignore le cache live. `--villages <export>` sélectionne explicitement un autre jeu pour une étude. En mode live, l’item hébergé contrôlé, le cache Overpass ou l’export local fournissent les villages. `--refresh-villages` effectue un rafraîchissement live explicite. [Données](docs/DATA_SOURCES.md) · [Démonstration](docs/DEMONSTRATION_GUIDE.md)
 
 ### Validation et cartographie Sentinel-2
 
@@ -75,7 +65,7 @@ Le bilan réel utilise Sentinel-2C du 25 août et Sentinel-2A du 3 septembre 202
 & $py -m scripts.publish_arcgis --layer Villages --input outputs/publication/GW_PostFire_Villages.geojson
 ```
 
-Pour reprendre le calcul depuis les SAFE locaux, lancer `& $py -m scripts.run_burn_pipeline`. L’option `--output` écrit une nouvelle exécution dans un dossier distinct. Le catalogue `scripts.download_sentinel2` reste disponible pour étudier une autre paire. [Copernicus Browser](https://documentation.dataspace.copernicus.eu/Applications/Browser.html) · [API CDSE OData](https://documentation.dataspace.copernicus.eu/APIs/OData.html)
+Pour calculer dans un nouveau workspace, lancer `& $py -m scripts.explore_firms`, puis `& $py -m scripts.run_burn_pipeline` et `& $py -m scripts.audit_burn`. Le notebook 01 utilise la même fonction. Chaque calcul vérifie l’événement, les CSV et l’empreinte de l’AOI. Pour réviser volontairement l’emprise, conserver le dossier de référence, préparer un workspace distinct et exécuter `& $py -m scripts.explore_firms --regenerate-aoi`. Relancer tous les produits dépendants. Le catalogue `scripts.download_sentinel2` reste disponible pour étudier une autre paire. [Copernicus Browser](https://documentation.dataspace.copernicus.eu/Applications/Browser.html) · [API CDSE OData](https://documentation.dataspace.copernicus.eu/APIs/OData.html)
 
 Pour des bandes analytiques exportées manuellement, ajouter un fichier `acquisition.json` dans chaque dossier. Exemple de structure à renseigner avec la provenance réelle :
 
@@ -93,15 +83,7 @@ Employer `reflectance` uniquement pour des bandes déjà calibrées en unités p
 
 ### Notebooks
 
-Ouvrir les notebooks dans Jupyter avec l’interpréteur du module. Pour un lancement non interactif, depuis le module :
-
-```powershell
-& $py -m nbconvert --to notebook --execute notebooks/01_exploration_data.ipynb --output-dir outputs/validation
-& $py -m nbconvert --to notebook --execute notebooks/02_burn_severity.ipynb --output-dir outputs/validation
-$env:GW_ALERT_MODE = 'HISTORICAL_REPLAY'
-& $py -m nbconvert --to notebook --execute notebooks/03_fire_alert.ipynb --output-dir outputs/validation
-Remove-Item Env:GW_ALERT_MODE
-```
+Ouvrir les notebooks dans Jupyter avec l’interpréteur du module et des chemins de démonstration isolés. Définir `GW_DATA_DIR` vers une copie des entrées et `GW_OUTPUT_DIR` vers un nouveau dossier. Exécuter 01 puis 02, et choisir `HISTORICAL_REPLAY` ou `SYNTHETIC_TEST` dans les paramètres de 03. Le parcours automatisé emploie `nbclient` et vérifie aussi la répétition de 01 → 02.
 
 Les exports historiques sont dans `data/06-post-incendie-alerte/processed/`, les sorties dNBR et six figures dans `outputs/burn/`, et les alertes dans `outputs/alerts/<mode>/`. Les produits sources, bases SQLite, sorties et secrets restent locaux. Pour isoler une réexécution du notebook 02, définir `$env:GW_OUTPUT_DIR = (Join-Path $PWD 'outputs/validation/real_notebook')`, puis retirer cette variable. Les figures sont rendues en mémoire, écrites dans des fichiers temporaires et remplacées une fois le fichier fermé. Si un PNG de destination est bloqué, le journal signale le dossier alternatif et le notebook affiche les chemins effectivement enregistrés. La carte VIIRS utilise le CSV du notebook 01.
 
@@ -115,3 +97,4 @@ Les 4 362 lignes FIRMS se répartissent en 2 209 NOAA-20 et 2 153 NOAA-21. La s�
 - [Démonstration et plan de présentation](docs/DEMONSTRATION_GUIDE.md)
 - [Rapport final](docs/FINAL_REPORT.md) et [preuves de tests](docs/TEST_REPORT.md)
 - [Matrice de validation](docs/IMPLEMENTATION_STATUS.md)
+- [Clôture post-audit](docs/POST_AUDIT_REMEDIATION.md)

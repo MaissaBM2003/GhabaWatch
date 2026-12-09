@@ -11,8 +11,9 @@ from tempfile import NamedTemporaryFile, mkdtemp
 from time import sleep
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColormap, TwoSlopeNorm
+from matplotlib.figure import Figure
 from matplotlib.patches import Patch
 from matplotlib.ticker import FuncFormatter, MaxNLocator
 from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
@@ -91,9 +92,10 @@ def write_figures(output: Path, images: dict[str, bytes]) -> dict[str, str]:
 @contextmanager
 def figure(images: dict[str, bytes], name: str, figsize: tuple, *, columns: int = 1):
     """Render a figure into memory and release it even if plotting or rendering fails."""
-    fig, axes = plt.subplots(1, columns, figsize=figsize, layout="constrained", facecolor="white")
+    fig = Figure(figsize=figsize, layout="constrained", facecolor="white")
+    FigureCanvasAgg(fig)
     try:
-        yield fig, axes
+        yield fig, fig.subplots(1, columns)
         with BytesIO() as stream:
             fig.savefig(stream, format="png", dpi=250, facecolor=fig.get_facecolor(),
                         metadata={"Title": Path(name).stem, "Author": "GhabaWatch · SUP’COM"})
@@ -101,7 +103,7 @@ def figure(images: dict[str, bytes], name: str, figsize: tuple, *, columns: int 
     except OSError as exc:
         raise OSError(f"Le moteur Matplotlib ne peut pas générer {name} : {exc}") from exc
     finally:
-        plt.close(fig)
+        fig.clear()
 
 
 def map_axes(ax, extent: tuple, *, ylabel: bool = True, decorations: bool = True) -> None:

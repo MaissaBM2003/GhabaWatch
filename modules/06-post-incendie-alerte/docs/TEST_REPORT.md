@@ -1,27 +1,41 @@
-# Rapport de tests · Module 06
+# Tests du module 06 après remédiation
 
-Validation du 3 décembre 2026 sous Windows, avec CPython 3.13.5, pytest 9.2.0, Rasterio 1.5.2, GeoPandas 1.2.1, Shapely 2.2.0, PyProj 3.8.0 et NumPy 2.4.6, dans `.venv`.
+Exécutions du 9 décembre 2026 sur Windows x64, Python 3.13.5. L’environnement existant a passé `pip check`. Les 63 versions du verrou Windows correspondent aux distributions installées et respectent les contraintes du module. La compilation en mémoire a couvert 32 fichiers Python et 13 cellules de notebooks. Le ZIP Notebook 03 contient 15 fichiers vérifiés. Les précontrôles d’import ArcGIS, de jointure métrique et de lecture du témoin SQLite dans un processus séparé sont passés en local.
 
-| Vérification exécutée | Résultat |
+| Vérification | Résultat |
 |---|---|
-| `python -m pytest -q --tb=short --basetemp <dossier unique dans outputs/validation>` | 41 réussis, 0 échec, 3 tests réseau ignorés par défaut |
-| `python -m pip check` | Aucune dépendance incohérente |
-| Notebook 02 via nbconvert, SAFE locaux | Deux exécutions complètes dans le même dossier isolé. 95 836 pixels valides et six figures. Les 11 fichiers scientifiques reproduits ont les mêmes SHA-256 que les originaux |
-| Notebook 01 via nbconvert | 4 362 lignes FIRMS, 107 détections de type 0 dans la sélection Bargou |
-| Notebook 03 via nbconvert, relecture | 25 paires simulées avec les données FIRMS et le cache OSM réels |
-| Notebook 03 via nbconvert, cas synthétique | Une paire à 1 500 m. La suite pytest couvre 1 999 m, 2 000 m, 2 001 m et les doublons |
-| `python -m scripts.audit_burn --input outputs/burn` | Huit fichiers source vérifiés par SHA-256. Masque, NBR, dNBR, CSV et superficies des 3 562 géométries cohérents. Aucun pixel différent après rasterisation des vecteurs |
-| `python -m scripts.burn_figures --input outputs/burn` | Six PNG réexportés. Les empreintes des GeoTIFF, du GeoJSON et du CSV existants sont inchangées |
-| `python -m scripts.prepare_publication` puis aperçus ArcGIS | 3 562 polygones de sévérité et 60 localités, WGS 84, champs déclarés et clé `gw_key` unique pour chaque couche |
+| pytest depuis la racine avec le chemin du module | 54 réussis, 3 tests réseau opt-in ignorés, 0 échec (28,03 s) |
+| pytest depuis le répertoire du module | 54 réussis, 3 ignorés, 0 échec (28,52 s) |
+| Backend non interactif | Aucun `MPLBACKEND` imposé à pytest. La FigureCanvasAgg rend sans fenêtre. Les cas Windows de remplacement et de repli passent. |
+| Workflow A | `explore_firms` → `run_burn_pipeline` → `audit_burn` sur une copie des archives et SAFE |
+| Workflow B | Notebooks 01 → 02 puis `audit_burn` sur une autre copie des mêmes entrées |
+| Workflow C | Nouvelle exécution de 01 → 02 puis `audit_burn` dans le workspace B |
+| Équivalence A/B/C | Mêmes SHA-256 de sélection FIRMS, d’AOI, des cinq rasters, du CSV et du GeoJSON de sévérité. Mêmes grilles, tableaux et rapport scientifique. |
+| Notebook 03 | Exécuté dans les modes historique et synthétique, avec espaces de sortie isolés |
+| Rejeu séparé en deux processus | 25 paires, 25 simulations, zéro envoi. Second processus avec 25 doublons et zéro nouvelle simulation. SQLite live absente des espaces de démo. |
+| Seuil strict | 1 500 et 1 999 m donnent une paire. 2 000 et 2 001 m donnent zéro paire. |
+| SMTP et ArcGIS | Liste de destinataires, STARTTLS par double, refus et reprise, état pending, verrou de création/mise à jour et historique réservé à l’aperçu contrôlés. |
+| Living Atlas en lecture publique | 9 décembre 2026, requête à 18:34:10,111 UTC. Dernière édition 17:54:25,219 UTC, soit 39 min 45 s. `ok_empty`, zéro observation dans la fenêtre et le périmètre interrogés. |
 
-## Diagnostic Windows
+L’accès Windows au répertoire temporaire partagé par l’ancien pytest a échoué lors d’une première tentative. Un `--basetemp` distinct par exécution résout ce blocage et protège les autres fichiers de travail. L’inventaire réseau opt-in conserve ses trois cas (catalogue, Overpass et VIIRS). La sonde Living Atlas a été exécutée séparément en lecture.
 
-Le fichier `before_after_comparison.png` existant était un fichier ordinaire et acceptait une ouverture exclusive en lecture-écriture lors du contrôle. Aucun verrou persistant n’a été constaté. Sur un fichier de test maintenu ouvert en exclusivité, l’ancien export direct a échoué avec `PermissionError: [Errno 13]`. La tentative de remplacement atomique a reçu `[WinError 5]`. Le mécanisme a signalé le blocage, préservé le fichier verrouillé et enregistré l’ensemble dans un dossier frère.
+## Commandes
 
-Le test pytest injecte séparément `OSError: [Errno 22]` pendant le remplacement. Il vérifie la conservation de l’original, les chemins de repli et le nettoyage du fichier temporaire. Des tests couvrent aussi l’échec des deux destinations et la fermeture de la figure après une erreur de rendu. L’origine exacte de l’Errno 22 initial n’a pas été reproduite.
+Depuis la racine du dépôt.
 
-## Périmètre
+```powershell
+$env:GW_RUN_LIVE_TESTS = '0'
+$env:PYTHON_DOTENV_DISABLED = '1'
+$gwTmp = Join-Path $env:TEMP ('gw-m06-tests-' + [guid]::NewGuid())
+& .\.venv\Scripts\python.exe -m pytest modules/06-post-incendie-alerte/tests -p no:cacheprovider -q -ra --basetemp $gwTmp
+```
 
-Les trois tests réseau opt-in avaient réussi lors de la validation initiale. Cette révision a exécuté la suite locale, les régressions des notebooks et les aperçus de publication. Les avertissements Windows de l’infrastructure Jupyter et ZeroMQ n’ont pas empêché l’exécution. Les notebooks exécutés et les preuves locales sont dans `outputs/validation/`.
+Depuis `modules/06-post-incendie-alerte`.
 
-Les scènes existantes ont été réutilisées. La publication ArcGIS, le partage, la planification et les courriels réels restent à tester après autorisation.
+```powershell
+$gwTmp = Join-Path $env:TEMP ('gw-m06-tests-' + [guid]::NewGuid())
+& ..\..\.venv\Scripts\python.exe -m pytest -p no:cacheprovider -q -ra --basetemp $gwTmp
+& ..\..\.venv\Scripts\python.exe -m pip check
+```
+
+Les matrices, cartes et validations de la démonstration réelle se trouvent dans `outputs/demo-verifie/`. Les empreintes du dossier de référence sont conservées dans `outputs/reference-pre-remediation/sha256.json`. [Manifeste d’exécution](../outputs/demo-verifie/execution_manifest.json)

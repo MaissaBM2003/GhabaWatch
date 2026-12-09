@@ -2,7 +2,6 @@
 
 import argparse
 from collections import Counter
-from hashlib import file_digest
 import json
 from pathlib import Path
 
@@ -14,10 +13,10 @@ import rasterio
 from rasterio.features import rasterize
 from rasterio.warp import Resampling, reproject
 
+from .aoi import verify_aoi
 from .classify_severity import classify
 from .compute_dnbr import nbr
-from .config import data_dir, load_settings, output_dir, write_json
-from .download_sentinel2 import load_aoi
+from .config import data_dir, file_sha256, load_settings, output_dir, path_within, write_json
 from .preprocess import Grid, find_acquisition, preprocess, target_grid
 from .publish_arcgis import prepare
 
@@ -48,12 +47,8 @@ def _acquisition_audit(root: Path, metadata: dict, grid: Grid, area: np.ndarray,
         verified = 0
         hashes = scene.metadata.get("cdse", {}).get("sha256", {})
         for filename, expected in hashes.items():
-            if filename.endswith(".zip"):
-                file = root / phase / filename
-            else:
-                file = root / phase / Path(filename)
-            with file.open("rb") as stream:
-                received = file_digest(stream, "sha256").hexdigest()
+            file = path_within(root / phase, filename)
+            received = file_sha256(file)
             require(received == expected, f"Empreinte Sentinel-2 incohérente : {file.name}")
             verified += 1
 
@@ -82,7 +77,9 @@ def audit(settings: dict, output: Path) -> dict:
     cfg, severity = settings["sentinel2"], metadata["severity"]
     require(cfg["scl_keep"] == quality["scl_keep"] and severity == settings["severity"],
             "Réglages d’analyse différents des réglages des produits")
-    aoi = load_aoi(settings)
+    aoi, provenance = verify_aoi(settings)
+    require(metadata.get("aoi") == provenance and metadata["event_id"] == provenance["event_id"],
+            "Les produits ne correspondent pas à l’AOI canonique")
     grid, area = target_grid(aoi, settings["crs"]["metric"], cfg["resolution_m"])
     mask, _ = read_band(output / "valid_pixel_mask.tif", grid)
     difference, _ = read_band(output / "dnbr.tif", grid)
@@ -179,10 +176,12 @@ def audit(settings: dict, output: Path) -> dict:
 
     geod = Geod(ellps="WGS84")
     flat_aoi = gpd.GeoSeries([aoi], crs=4326).to_crs(settings["crs"]["metric"])[0]
+    boundary_band = rasterize([(flat_aoi.boundary.buffer(30), 1)], out_shape=grid.shape,
+                              transform=grid.transform, dtype="uint8").astype(bool)
     geodesic_ha = abs(geod.geometry_area_perimeter(aoi)[0]) / 10000
     values = difference[common]
     return {
-        "event_id": metadata["event_id"], "crs": str(grid.crs), "grid_shape": list(grid.shape),
+        "event_id": metadata["event_id"], "aoi": provenance, "crs": str(grid.crs), "grid_shape": list(grid.shape),
         "aoi_pixels": aoi_pixels, "common_valid_pixels": valid_pixels, "invalid_pixels": aoi_pixels - valid_pixels,
         "valid_fraction": valid_pixels / aoi_pixels, "pixel_area_ha": area_ha,
         "aoi_geodesic_ha": geodesic_ha, "aoi_projected_ha": flat_aoi.area / 10000,
@@ -191,6 +190,10 @@ def audit(settings: dict, output: Path) -> dict:
         "vector_raster_differing_pixels": 0,
         "potentially_affected_ha": round(sum(row["hectares"] for row in counts[2:]), 8),
         "moderate_high_and_high_ha": round(sum(row["hectares"] for row in counts[4:]), 8),
+        "affected_threshold_dnbr": severity["thresholds"][1],
+        "aoi_boundary_diagnostic": {"buffer_m": 30,
+                                    "affected_pixels": int((boundary_band & (classes >= 3)).sum()),
+                                    "moderate_high_and_high_pixels": int((boundary_band & (classes >= 5)).sum())},
         "classes": counts, "minimum_dnbr": float(values.min()), "maximum_dnbr": float(values.max()),
         "negative_dnbr_pixels": int((values < 0).sum()), "zero_dnbr_pixels": int((values == 0).sum()),
         "sources": sources, "scl_sensitivity_diagnostic_only": sensitivity,

@@ -1,0 +1,1205 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/10002024787",
+        "name": "Ain Zerig",
+        "osm_type": "node",
+        "osm_id": 10002024787,
+        "latitude": 36.163799,
+        "longitude": 9.4505751,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.4505751,
+          36.163799
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/1083324475",
+        "name": "Babouch",
+        "osm_type": "node",
+        "osm_id": 1083324475,
+        "latitude": 36.802166,
+        "longitude": 8.6776724,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6776724,
+          36.802166
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/12232008022",
+        "name": "Ain Zekkar",
+        "osm_type": "node",
+        "osm_id": 12232008022,
+        "latitude": 36.0244601,
+        "longitude": 9.5381103,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.5381103,
+          36.0244601
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/1278517274",
+        "name": "Bargou",
+        "osm_type": "node",
+        "osm_id": 1278517274,
+        "latitude": 36.0914446,
+        "longitude": 9.5667337,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.5667337,
+          36.0914446
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/13161836592",
+        "name": "Grenoble",
+        "osm_type": "node",
+        "osm_id": 13161836592,
+        "latitude": 36.9407506,
+        "longitude": 8.8045046,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8045046,
+          36.9407506
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/13161836597",
+        "name": "Houamdia",
+        "osm_type": "node",
+        "osm_id": 13161836597,
+        "latitude": 36.9133099,
+        "longitude": 8.7829871,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7829871,
+          36.9133099
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/13161836598",
+        "name": "El Slaimia",
+        "osm_type": "node",
+        "osm_id": 13161836598,
+        "latitude": 36.903655,
+        "longitude": 8.7708519,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7708519,
+          36.903655
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/1430921169",
+        "name": "Melloula",
+        "osm_type": "node",
+        "osm_id": 1430921169,
+        "latitude": 36.9506775,
+        "longitude": 8.7133201,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7133201,
+          36.9506775
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/1431139419",
+        "name": "Ras Rajel",
+        "osm_type": "node",
+        "osm_id": 1431139419,
+        "latitude": 36.9520802,
+        "longitude": 8.8746113,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8746113,
+          36.9520802
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/1432078784",
+        "name": "Jmil",
+        "osm_type": "node",
+        "osm_id": 1432078784,
+        "latitude": 36.948069,
+        "longitude": 9.049854,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.049854,
+          36.948069
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/1432078792",
+        "name": "Ouechtata",
+        "osm_type": "node",
+        "osm_id": 1432078792,
+        "latitude": 36.9609348,
+        "longitude": 8.9977886,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.9977886,
+          36.9609348
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/1631463921",
+        "name": "La Goussa",
+        "osm_type": "node",
+        "osm_id": 1631463921,
+        "latitude": 36.7682,
+        "longitude": 9.0359331,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.0359331,
+          36.7682
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/1631847316",
+        "name": "Jaballah",
+        "osm_type": "node",
+        "osm_id": 1631847316,
+        "latitude": 36.8985685,
+        "longitude": 8.746425,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.746425,
+          36.8985685
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/2131413683",
+        "name": "Ksar Lemsa",
+        "osm_type": "node",
+        "osm_id": 2131413683,
+        "latitude": 36.0320875,
+        "longitude": 9.6913799,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.6913799,
+          36.0320875
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/2132994654",
+        "name": "Aïn Boussaadia",
+        "osm_type": "node",
+        "osm_id": 2132994654,
+        "latitude": 36.0490026,
+        "longitude": 9.6386832,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.6386832,
+          36.0490026
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/2133913650",
+        "name": "Sidi Hmada",
+        "osm_type": "node",
+        "osm_id": 2133913650,
+        "latitude": 35.9601136,
+        "longitude": 9.5467543,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.5467543,
+          35.9601136
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/2133913651",
+        "name": "El Ganara",
+        "osm_type": "node",
+        "osm_id": 2133913651,
+        "latitude": 35.975121,
+        "longitude": 9.5425672,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.5425672,
+          35.975121
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/2208907789",
+        "name": "Dhamen El Karoub",
+        "osm_type": "node",
+        "osm_id": 2208907789,
+        "latitude": 36.0753605,
+        "longitude": 9.6762259,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.6762259,
+          36.0753605
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/2735157284",
+        "name": "Sidi Said",
+        "osm_type": "node",
+        "osm_id": 2735157284,
+        "latitude": 36.1688317,
+        "longitude": 9.6540094,
+        "zone": "jebel_bargou",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.6540094,
+          36.1688317
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/425296581",
+        "name": "Oum Teboul",
+        "osm_type": "node",
+        "osm_id": 425296581,
+        "latitude": 36.8806597,
+        "longitude": 8.5643222,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5643222,
+          36.8806597
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/425296886",
+        "name": "El Aïoun",
+        "osm_type": "node",
+        "osm_id": 425296886,
+        "latitude": 36.8267353,
+        "longitude": 8.6012293,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6012293,
+          36.8267353
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/4321593642",
+        "name": "Localité OSM node/4321593642",
+        "osm_type": "node",
+        "osm_id": 4321593642,
+        "latitude": 36.8374433,
+        "longitude": 8.640652,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.640652,
+          36.8374433
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/4321593643",
+        "name": "Mechtet Hadada",
+        "osm_type": "node",
+        "osm_id": 4321593643,
+        "latitude": 36.8901875,
+        "longitude": 8.6122107,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6122107,
+          36.8901875
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/4567288631",
+        "name": "Hammam Bourguiba",
+        "osm_type": "node",
+        "osm_id": 4567288631,
+        "latitude": 36.7626788,
+        "longitude": 8.5895118,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5895118,
+          36.7626788
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/4790875980",
+        "name": "Beni M'tir",
+        "osm_type": "node",
+        "osm_id": 4790875980,
+        "latitude": 36.7399266,
+        "longitude": 8.734679,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.734679,
+          36.7399266
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7241308243",
+        "name": "Souk Jomaa",
+        "osm_type": "node",
+        "osm_id": 7241308243,
+        "latitude": 36.5799769,
+        "longitude": 8.6013506,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6013506,
+          36.5799769
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7241308267",
+        "name": "Oued Ghrib",
+        "osm_type": "node",
+        "osm_id": 7241308267,
+        "latitude": 36.6129217,
+        "longitude": 8.6388103,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6388103,
+          36.6129217
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7281339859",
+        "name": "Douar Zoueytiya",
+        "osm_type": "node",
+        "osm_id": 7281339859,
+        "latitude": 36.6376294,
+        "longitude": 8.6693299,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6693299,
+          36.6376294
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7359163036",
+        "name": "Souk Essebt",
+        "osm_type": "node",
+        "osm_id": 7359163036,
+        "latitude": 36.5524048,
+        "longitude": 8.8834672,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8834672,
+          36.5524048
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7366758867",
+        "name": "Tbainia",
+        "osm_type": "node",
+        "osm_id": 7366758867,
+        "latitude": 36.7756273,
+        "longitude": 8.7672146,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7672146,
+          36.7756273
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7366758868",
+        "name": "Faj Errih",
+        "osm_type": "node",
+        "osm_id": 7366758868,
+        "latitude": 36.777485,
+        "longitude": 8.7132206,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7132206,
+          36.777485
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7390797130",
+        "name": "Meshta Segleb",
+        "osm_type": "node",
+        "osm_id": 7390797130,
+        "latitude": 36.9095567,
+        "longitude": 8.6040794,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6040794,
+          36.9095567
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7390797132",
+        "name": "Mechta-Ain-Vangara",
+        "osm_type": "node",
+        "osm_id": 7390797132,
+        "latitude": 36.8868609,
+        "longitude": 8.5725325,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5725325,
+          36.8868609
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7416256972",
+        "name": "El Khanga",
+        "osm_type": "node",
+        "osm_id": 7416256972,
+        "latitude": 36.890792,
+        "longitude": 8.5526701,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5526701,
+          36.890792
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7723537359",
+        "name": "Bou Aouane",
+        "osm_type": "node",
+        "osm_id": 7723537359,
+        "latitude": 36.6945291,
+        "longitude": 9.0014855,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.0014855,
+          36.6945291
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7723537360",
+        "name": "Balta",
+        "osm_type": "node",
+        "osm_id": 7723537360,
+        "latitude": 36.7063213,
+        "longitude": 8.9463745,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.9463745,
+          36.7063213
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7784003393",
+        "name": "Al Houaidia",
+        "osm_type": "node",
+        "osm_id": 7784003393,
+        "latitude": 36.9211316,
+        "longitude": 8.8895549,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8895549,
+          36.9211316
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7913117876",
+        "name": "Erwaysiya",
+        "osm_type": "node",
+        "osm_id": 7913117876,
+        "latitude": 36.9431154,
+        "longitude": 8.6758263,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.6758263,
+          36.9431154
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7913218846",
+        "name": "El Bayadha",
+        "osm_type": "node",
+        "osm_id": 7913218846,
+        "latitude": 36.920686,
+        "longitude": 8.7019612,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7019612,
+          36.920686
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7913334847",
+        "name": "Eddoura",
+        "osm_type": "node",
+        "osm_id": 7913334847,
+        "latitude": 36.926881,
+        "longitude": 8.7428805,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7428805,
+          36.926881
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7913334848",
+        "name": "Brarim",
+        "osm_type": "node",
+        "osm_id": 7913334848,
+        "latitude": 36.9344528,
+        "longitude": 8.7511013,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7511013,
+          36.9344528
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7913334849",
+        "name": "Edwaydiya",
+        "osm_type": "node",
+        "osm_id": 7913334849,
+        "latitude": 36.9366867,
+        "longitude": 8.7957903,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7957903,
+          36.9366867
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/7913334850",
+        "name": "Sidi Amor",
+        "osm_type": "node",
+        "osm_id": 7913334850,
+        "latitude": 36.9240855,
+        "longitude": 8.7925953,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7925953,
+          36.9240855
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/9363301703",
+        "name": "Ben Bchir",
+        "osm_type": "node",
+        "osm_id": 9363301703,
+        "latitude": 36.5705769,
+        "longitude": 8.8562884,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8562884,
+          36.5705769
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/9944548145",
+        "name": "Bulla Regia",
+        "osm_type": "node",
+        "osm_id": 9944548145,
+        "latitude": 36.5590505,
+        "longitude": 8.7615409,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.7615409,
+          36.5590505
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "node/9944600676",
+        "name": "El Brahmi",
+        "osm_type": "node",
+        "osm_id": 9944600676,
+        "latitude": 36.6118531,
+        "longitude": 8.8738668,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.8738668,
+          36.6118531
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/561897026",
+        "name": "El Aïoun",
+        "osm_type": "way",
+        "osm_id": 561897026,
+        "latitude": 36.827208049999996,
+        "longitude": 8.59913127128497,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.59913127128497,
+          36.827208049999996
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/569771878",
+        "name": "Localité OSM way/569771878",
+        "osm_type": "way",
+        "osm_id": 569771878,
+        "latitude": 36.559101350000006,
+        "longitude": 8.682941350731898,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.682941350731898,
+          36.559101350000006
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/569817200",
+        "name": "Localité OSM way/569817200",
+        "osm_type": "way",
+        "osm_id": 569817200,
+        "latitude": 36.59926595,
+        "longitude": 8.708679702967665,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.708679702967665,
+          36.59926595
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/569817203",
+        "name": "Localité OSM way/569817203",
+        "osm_type": "way",
+        "osm_id": 569817203,
+        "latitude": 36.59154615,
+        "longitude": 8.742472961325358,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.742472961325358,
+          36.59154615
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/569817212",
+        "name": "Localité OSM way/569817212",
+        "osm_type": "way",
+        "osm_id": 569817212,
+        "latitude": 36.67113605,
+        "longitude": 8.800624856924198,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.800624856924198,
+          36.67113605
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/570040506",
+        "name": "Localité OSM way/570040506",
+        "osm_type": "way",
+        "osm_id": 570040506,
+        "latitude": 36.6001537,
+        "longitude": 8.860658386466213,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.860658386466213,
+          36.6001537
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/570040507",
+        "name": "Localité OSM way/570040507",
+        "osm_type": "way",
+        "osm_id": 570040507,
+        "latitude": 36.602828349999996,
+        "longitude": 8.851700761629827,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.851700761629827,
+          36.602828349999996
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/570046308",
+        "name": "Localité OSM way/570046308",
+        "osm_type": "way",
+        "osm_id": 570046308,
+        "latitude": 36.7125303,
+        "longitude": 8.902108657637553,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.902108657637553,
+          36.7125303
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/570046309",
+        "name": "Localité OSM way/570046309",
+        "osm_type": "way",
+        "osm_id": 570046309,
+        "latitude": 36.71046,
+        "longitude": 8.910365039050614,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.910365039050614,
+          36.71046
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/570046317",
+        "name": "Localité OSM way/570046317",
+        "osm_type": "way",
+        "osm_id": 570046317,
+        "latitude": 36.76904355,
+        "longitude": 8.91631192390064,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.91631192390064,
+          36.76904355
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/570046318",
+        "name": "Localité OSM way/570046318",
+        "osm_type": "way",
+        "osm_id": 570046318,
+        "latitude": 36.77706165,
+        "longitude": 8.921442637740338,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.921442637740338,
+          36.77706165
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/605241632",
+        "name": "Localité OSM way/605241632",
+        "osm_type": "way",
+        "osm_id": 605241632,
+        "latitude": 36.979951650000004,
+        "longitude": 9.009566185723479,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.009566185723479,
+          36.979951650000004
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/605241648",
+        "name": "Localité OSM way/605241648",
+        "osm_type": "way",
+        "osm_id": 605241648,
+        "latitude": 36.92674475,
+        "longitude": 8.98005752390462,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.98005752390462,
+          36.92674475
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "village_id": "way/606022787",
+        "name": "Localité OSM way/606022787",
+        "osm_type": "way",
+        "osm_id": 606022787,
+        "latitude": 36.85374435,
+        "longitude": 9.006006172548808,
+        "zone": "jendouba",
+        "source": "© OpenStreetMap contributors (ODbL)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.006006172548808,
+          36.85374435
+        ]
+      }
+    }
+  ]
+}

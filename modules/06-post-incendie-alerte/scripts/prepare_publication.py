@@ -7,17 +7,24 @@ from pathlib import Path
 from shapely.geometry import mapping, shape
 from shapely.geometry.polygon import orient
 
-from .config import data_dir, load_settings, output_dir, write_json
-from .publish_arcgis import prepare
+from .config import file_sha256, load_settings, output_dir, write_json
+from .historical_villages import SNAPSHOT
+from .publish_arcgis import popup, prepare
 
 
 def package(settings: dict, burn: Path, villages: Path, destination: Path) -> dict:
     """Export GeoJSON with deterministic IDs, layer definitions and provenance sidecars."""
+    source, target = burn.resolve(), destination.resolve()
+    if (target.is_relative_to(source) or source.is_relative_to(target)
+            or villages.resolve().is_relative_to(target)):
+        raise ValueError("Le paquet de publication doit être séparé des entrées")
     quality = json.loads((burn / "preprocessing_quality.json").read_text(encoding="utf-8"))
     metadata = json.loads((burn / "burn_analysis_metadata.json").read_text(encoding="utf-8"))
-    if not quality.get("accepted") or any(
+    validation = json.loads((burn / "burn_validation.json").read_text(encoding="utf-8"))
+    if (not quality.get("accepted") or not metadata.get("aoi")
+            or metadata["aoi"] != validation.get("aoi") or any(
         "synthetic" in metadata[phase]["source"].casefold() for phase in ("before", "after")
-    ):
+    )):
         raise ValueError("La préparation exige une paire Sentinel-2 réelle acceptée")
 
     layers = {}
@@ -40,14 +47,20 @@ def package(settings: dict, burn: Path, villages: Path, destination: Path) -> di
         definition_file = destination / f"{title}.definition.json"
         write_json(target, collection)
         write_json(definition_file, definition)
+        preview = destination / f"{title}.preview.json"
+        write_json(preview, {"mode": "local_preview", "features": len(records),
+                             "definition": definition, "popupInfo": popup(layer)})
         _, packaged = prepare(settings, layer, target)
         if [r["attributes"]["gw_key"] for r in packaged] != [r["attributes"]["gw_key"] for r in records]:
             raise ValueError(f"Identifiants modifiés pendant la préparation : {title}")
-        layers[title] = {"geojson": target.name, "definition": definition_file.name,
+        if layer == "Severity" and len(records) != validation["vector_features"]:
+            raise ValueError("Nombre de polygones différent du rapport scientifique")
+        layers[title] = {"geojson": target.name, "definition": definition_file.name, "preview": preview.name,
+                         "sha256": file_sha256(target),
                          "features": len(records), "unique_key": "gw_key", "crs": "EPSG:4326"}
 
     write_json(destination / "preprocessing_quality.json", quality)
-    provenance = {key: metadata[key] for key in ("event_id", "before_utc", "after_utc", "validation", "severity")}
+    provenance = {key: metadata[key] for key in ("event_id", "before_utc", "after_utc", "validation", "severity", "aoi")}
     for phase in ("before", "after"):
         provenance[phase] = {key: metadata[phase][key] for key in ("product_id", "source", "acquisition_utc")}
     write_json(destination / "burn_analysis_metadata.json", provenance)
@@ -64,7 +77,7 @@ def main() -> None:
     settings = load_settings()
     outputs = output_dir(settings)
     print(json.dumps(package(settings, args.burn or outputs / "burn",
-                             args.villages or data_dir(settings) / settings["paths"]["villages"],
+                             args.villages or SNAPSHOT,
                              args.output or outputs / "publication"), indent=2, ensure_ascii=False))
 
 

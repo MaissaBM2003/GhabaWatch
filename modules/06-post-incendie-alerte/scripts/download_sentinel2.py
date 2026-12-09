@@ -8,26 +8,19 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import stat
+from tempfile import NamedTemporaryFile
 from urllib.parse import quote, urlsplit
 from uuid import UUID
 import zipfile
 
-import geopandas as gpd
 import pandas as pd
 import requests
 from shapely import wkt
 from shapely.geometry import shape
 
-from .config import data_dir, get_json, http_session, load_settings, write_json
-
-
-def load_aoi(settings: dict):
-    path = data_dir(settings) / settings["paths"]["aoi"]
-    frame = gpd.read_file(path).to_crs(4326)
-    aoi = frame.geometry.union_all()
-    if aoi.is_empty or not aoi.is_valid or aoi.geom_type not in {"Polygon", "MultiPolygon"}:
-        raise ValueError(f"AOI polygonale invalide : {path}")
-    return aoi
+from .aoi import load_aoi
+from .config import data_dir, file_sha256, get_json, http_session, load_settings, path_within, write_json
 
 
 def discover(settings: dict, session, periods: dict | None = None) -> list[dict]:
@@ -187,20 +180,35 @@ def extract_safe(archive: Path, destination: Path, product_name: str) -> None:
         required = []
         for entry in bundle.infolist():
             path = PurePosixPath(entry.filename)
-            if (path.is_absolute() or ".." in path.parts or "\\" in entry.filename
-                    or any(":" in part for part in path.parts)):
+            if (not path.parts or path.is_absolute() or ".." in path.parts or "\\" in entry.filename
+                    or any(":" in part for part in path.parts) or stat.S_ISLNK(entry.external_attr >> 16)):
                 raise ValueError("Chemin ZIP non sûr")
             if path.parts[0] == product_name and (
                 path.name == "MTD_MSIL2A.xml" or re.search(r"_(B8A|B12|SCL)_20m\.jp2$", path.name)
             ):
                 required.append((entry, path))
-        if len(required) != 4:
+        names = [path.name for _, path in required]
+        if (names.count("MTD_MSIL2A.xml") != 1 or
+                any(sum(name.endswith(f"_{band}_20m.jp2") for name in names) != 1
+                    for band in ("B8A", "B12", "SCL"))):
             raise ValueError("Archive SAFE incomplète ou ambiguë")
-        for entry, path in required:
-            out = destination.joinpath(*path.parts)
+        targets = [(entry, path_within(destination, Path(*path.parts))) for entry, path in required]
+        for entry, out in targets:
+            maximum = 16 * 1024**2 if out.suffix == ".xml" else 256 * 1024**2
+            if not 0 < entry.file_size <= maximum:
+                raise ValueError("Taille d’actif SAFE hors limites")
+        for entry, out in targets:
             out.parent.mkdir(parents=True, exist_ok=True)
-            with bundle.open(entry) as source, out.open("wb") as target:
-                shutil.copyfileobj(source, target)
+            with NamedTemporaryFile(dir=out.parent, delete=False) as target:
+                temporary = Path(target.name)
+                try:
+                    with bundle.open(entry) as source:
+                        shutil.copyfileobj(source, target)
+                    target.close()
+                    temporary.replace(out)
+                finally:
+                    target.close()
+                    temporary.unlink(missing_ok=True)
 
 
 def download(settings: dict, session, row: dict, *, apply: bool, archive: bool = False) -> None:
@@ -209,8 +217,8 @@ def download(settings: dict, session, row: dict, *, apply: bool, archive: bool =
     name = row["name"]
     if not re.fullmatch(r"[\w.-]+\.SAFE", name) or row["period"] not in {"before", "after"}:
         raise ValueError("Produit CDSE invalide")
-    root = data_dir(settings) / settings["paths"]["sentinel2"] / row["period"]
-    manifest = root / name / "ghabawatch_download.json"
+    root = path_within(data_dir(settings), Path(settings["paths"]["sentinel2"]) / row["period"])
+    manifest = path_within(root, Path(name) / "ghabawatch_download.json")
     if manifest.is_file():
         from .preprocess import find_acquisition
 
@@ -218,7 +226,10 @@ def download(settings: dict, session, row: dict, *, apply: bool, archive: bool =
             scene = find_acquisition(root / name, cfg)
             cached = scene.metadata["cdse"]
             if (cached["product_id"] == str(product_id)
-                    and all(path.is_file() and path.stat().st_size > 0 for path in scene.bands.values())):
+                    and all(path.is_file() and path.stat().st_size > 0 for path in scene.bands.values())
+                    and cached["sha256"]
+                    and all(file_sha256(path_within(root, asset)) == expected
+                            for asset, expected in cached["sha256"].items())):
                 logging.info("Produit déjà acquis : %s", name)
                 return
         except (OSError, KeyError, ValueError):
@@ -232,7 +243,8 @@ def download(settings: dict, session, row: dict, *, apply: bool, archive: bool =
     if not apply:
         return
     bearer = token(cfg, session)
-    checksums = {asset: transfer(session, href, root / asset, bearer, size) for asset, href, size in assets}
+    checksums = {asset: transfer(session, href, path_within(root, asset), bearer, size)
+                 for asset, href, size in assets}
     if archive:
         extract_safe(root / assets[0][0], root, name)
     write_json(manifest, row | {"download_mode": "archive" if archive else "assets", "sha256": checksums})

@@ -6,16 +6,21 @@ from pathlib import Path
 
 import numpy as np
 
+from .aoi import verify_aoi
 from .burn_figures import event_hotspots, render
 from .classify_severity import classify, polygons, statistics
 from .compute_dnbr import dnbr, nbr
 from .config import data_dir, load_settings, output_dir, write_geojson, write_json
-from .download_sentinel2 import load_aoi
 from .preprocess import find_acquisition, preprocess, target_grid, write_raster
 
 
 def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
     cfg = settings["sentinel2"]
+    aoi, provenance = verify_aoi(settings)
+    if any(output.resolve().is_relative_to(path.resolve()) or
+           path.resolve().is_relative_to(output.resolve()) for path in
+           (before, after, data_dir(settings) / "raw")):
+        raise ValueError("Dossier de sortie distinct des données sources requis")
     write_json(output / "preprocessing_quality.json", {"accepted": False, "status": "started"})
     first, second = find_acquisition(before, cfg), find_acquisition(after, cfg)
     dates = [date.fromisoformat(a.metadata["acquisition_utc"][:10]) for a in (first, second)]
@@ -25,7 +30,7 @@ def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
     minimum_after = settings["event"]["earliest_postfire_date"]
     if dates[1] < date.fromisoformat(minimum_after):
         raise ValueError(f"La scène après doit être acquise à partir du {minimum_after} d’après la chronologie")
-    grid, area = target_grid(load_aoi(settings), settings["crs"]["metric"], cfg["resolution_m"])
+    grid, area = target_grid(aoi, settings["crs"]["metric"], cfg["resolution_m"])
     aligned = [preprocess(acq, grid, area, cfg) for acq in (first, second)]
     indices = [nbr(pair[cfg["nir_band"]], pair[cfg["swir_band"]], area) for pair in aligned]
     difference = dnbr(*indices, grid, grid)
@@ -57,14 +62,15 @@ def run(settings: dict, before: Path, after: Path, output: Path) -> dict:
     table.to_csv(output / "burn_statistics.csv", index=False)
     write_geojson(output / "burn_severity.geojson", polygons(classified, grid, severity, event))
     metadata = event | {"before": first.metadata, "after": second.metadata, "quality": quality,
+                        "aoi": provenance,
                         "reported_containment_date": settings["event"]["reported_containment_date"],
                         "severity": severity, "validation": "indicative_unvalidated",
                         "interpretation": "Changements spectraux et classes indicatives"}
     write_json(output / "burn_analysis_metadata.json", metadata)
-    write_json(output / "preprocessing_quality.json", quality)
     logging.info("Couverture valide commune : %.1f %%", quality["valid_fraction"] * 100)
     paths = render(output, grid, *indices, difference, classified, area, metadata, event_hotspots(settings))
     write_json(Path(next(iter(paths.values()))).parent / "burn_figures.json", paths)
+    write_json(output / "preprocessing_quality.json", quality)
     return metadata | {"figures": paths}
 
 

@@ -11,10 +11,11 @@ import pandas as pd
 from shapely.geometry import Point
 
 from .alert_storage import History
-from .config import data_dir, load_settings, output_dir, write_geojson, write_json, zone_shapes
+from .config import data_dir, file_sha256, load_settings, output_dir, write_geojson, write_json, zone_shapes
 from .detect_nearby_fires import find_alerts
 from .download_fires import SourceError, StaleSourceError, fetch_live, load_firms, normalize_fires
 from .download_villages import load_villages
+from .historical_villages import load_frozen
 from .send_alert import SMTPSettings, message, submit
 
 MODES = ("LIVE_DRY_RUN", "HISTORICAL_REPLAY", "SYNTHETIC_TEST", "LIVE_SEND")
@@ -33,11 +34,23 @@ def synthetic(settings: dict, distance: float = 1500) -> tuple[gpd.GeoDataFrame,
     return fires, villages
 
 
+def replay_fires(settings: dict) -> gpd.GeoDataFrame:
+    data, _ = load_firms(settings)
+    event = settings["event"]
+    bounds = zone_shapes(settings, settings["alert"]["distance_threshold_m"])[event["zone"]].bounds
+    west, south, east, north = bounds
+    selected = data[data.acq_date.between(*event["dates"]) & data["type"].eq(event["type"])
+                    & data.longitude.between(west, east) & data.latitude.between(south, north)]
+    return normalize_fires(selected, "NASA FIRMS VIIRS historique")
+
+
 def run(settings: dict, mode: str | None = None, *, approved: bool = False,
-        distance: float = 1500, local_villages: Path | None = None) -> dict:
+        distance: float = 1500, local_villages: Path | None = None, refresh_villages: bool = False) -> dict:
     mode = (mode or os.getenv("GW_ALERT_MODE") or settings["alert"]["mode"]).upper()
     if mode not in MODES:
         raise ValueError(f"Mode inconnu : {mode}")
+    if refresh_villages and (not mode.startswith("LIVE_") or local_villages is not None):
+        raise ValueError("Le rafraîchissement OSM est réservé au mode live sans fichier local")
     smtp = None
     if mode == "LIVE_SEND":
         dry_run = os.getenv("DRY_RUN", str(settings["alert"]["dry_run"])).strip().lower()
@@ -51,14 +64,17 @@ def run(settings: dict, mode: str | None = None, *, approved: bool = False,
         fires, villages = synthetic(settings, distance)
     else:
         if mode == "HISTORICAL_REPLAY":
-            data, _ = load_firms(settings)
             event = settings["event"]
-            bounds = zone_shapes(settings, settings["alert"]["distance_threshold_m"])[event["zone"]].bounds
-            west, south, east, north = bounds
-            selected = data[data.acq_date.between(*event["dates"]) & data["type"].eq(event["type"])
-                            & data.longitude.between(west, east) & data.latitude.between(south, north)]
-            fires = normalize_fires(selected, "NASA FIRMS VIIRS historique")
+            fires = replay_fires(settings)
             health["status"] = "historical"
+            if local_villages is None:
+                villages, snapshot = load_frozen(settings)
+                health["village_snapshot_sha256"] = snapshot["sha256"]
+                health["village_snapshot_features"] = snapshot["features"]
+            else:
+                villages = load_villages(settings, local=local_villages, publish_local=False)
+                health["village_snapshot"] = "explicit_local_override"
+            villages = villages[villages.zone.eq(event["zone"])]
         else:
             try:
                 fires, result = fetch_live(settings)
@@ -68,15 +84,15 @@ def run(settings: dict, mode: str | None = None, *, approved: bool = False,
                               error=str(exc), checked_utc=datetime.now(timezone.utc).isoformat())
                 write_json(output / "run_summary.json", health)
                 raise
-        villages = load_villages(settings, local=local_villages)
-        if mode == "HISTORICAL_REPLAY":
-            villages = villages[villages.zone.eq(settings["event"]["zone"])]
+            villages = load_villages(settings, local=local_villages, refresh=refresh_villages)
     alerts = find_alerts(fires, villages, settings, mode)
-    write_geojson(output / "alerts.geojson", alerts)
+    alert_file = output / "alerts.geojson"
+    write_geojson(alert_file, alerts)
     base = data_dir(settings) / settings["paths"]["history"]
     history_file = base if mode.startswith("LIVE_") else base.with_stem(f"{base.stem}_{mode.lower()}")
     history = History(history_file)
     summary = health | {"alerts": len(alerts), "fires": len(fires), "villages": len(villages),
+                        "alerts_geojson_sha256": file_sha256(alert_file),
                         "simulated": 0, "sent": 0, "failed": 0, "pending": 0, "duplicates": 0}
     for alert in alerts.drop(columns="geometry").to_dict("records"):
         alert_id = alert["alert_id"]
@@ -95,10 +111,11 @@ def run(settings: dict, mode: str | None = None, *, approved: bool = False,
             try:
                 submit(mail, smtp)
             except smtplib.SMTPResponseException as exc:
-                history.finish(alert_id, "failed", f"{type(exc).__name__} {exc.smtp_code}")
+                state = "failed" if 400 <= exc.smtp_code < 500 else "rejected"
+                history.finish(alert_id, state, f"{type(exc).__name__} {exc.smtp_code}")
                 summary["failed"] += 1
             except (smtplib.SMTPRecipientsRefused, smtplib.SMTPNotSupportedError) as exc:
-                history.finish(alert_id, "failed", type(exc).__name__)
+                history.finish(alert_id, "rejected", type(exc).__name__)
                 summary["failed"] += 1
             except (OSError, smtplib.SMTPException) as exc:
                 # The transport can fail after server acceptance; leave it for reconciliation.
@@ -118,9 +135,11 @@ def main() -> None:
     parser.add_argument("--approve-email", action="store_true")
     parser.add_argument("--synthetic-distance", type=float, default=1500)
     parser.add_argument("--villages", type=Path)
+    parser.add_argument("--refresh-villages", action="store_true")
     args = parser.parse_args()
     run(load_settings(), args.mode, approved=args.approve_email,
-        distance=args.synthetic_distance, local_villages=args.villages)
+        distance=args.synthetic_distance, local_villages=args.villages,
+        refresh_villages=args.refresh_villages)
 
 
 if __name__ == "__main__":

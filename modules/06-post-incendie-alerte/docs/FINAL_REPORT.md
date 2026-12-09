@@ -48,6 +48,14 @@ Overpass a produit 60 localités surveillées, dont 51 à Jendouba nord et 9 à 
 
 Le 3 décembre 2026 à 19 h 31, heure de Tunis, le notebook en mode `LIVE_DRY_RUN` a reçu une réponse régionale fraîche et vide pour sa fenêtre de 24 heures. Ce résultat couvre la requête et le moment observés. En test synthétique, une paire à 1 500 m a produit une simulation et le passage suivant a compté un doublon. Les tests à 2 000 et 2 001 m ont renvoyé zéro paire. [Flux Living Atlas VIIRS](https://www.arcgis.com/home/item.html?id=dece90af1a0242dcbf0ca36d30276aa3)
 
+## Reproductibilité post-audit
+
+Les trois chemins ont donné les mêmes détections sélectionnées, l’AOI, les grilles, le masque, les tableaux NBR/dNBR/classes, le CSV et le GeoJSON de sévérité. A a utilisé les trois commandes Python. B a exécuté 01 puis 02 dans un noyau Jupyter. C a répété 01 et 02 dans l’espace de B. L’empreinte canonique est `844f3c624771dadb2788e9b90372ec2ea016c90357af298ec94e7165fd81f912`. Dans l’état indexé précédemment audité, 01 écrivait un rectangle d’environ 8 090,26 ha. Le bilan donnait alors 2 440,48 ha au seuil dNBR ≥ 0,10. Le tampon canonique de 1 000 m remet cette mesure à 2 090,12 ha dans l’AOI projetée de 3 845,47 ha.
+
+Dans une bande de 30 m autour de la limite de l’AOI, 470 pixels atteignent dNBR ≥ 0,10 et 257 sont dans les deux classes les plus élevées. Une emprise plus large et des observations indépendantes sont nécessaires pour établir l’étendue totale de l’événement. Le diagnostic SCL mesure la sensibilité de la paire, sans réviser la classification de référence.
+
+Le rejeu depuis le jeu OSM figé a été lancé dans deux processus. Au premier, 25 paires et 25 simulations. Au second, 25 paires, 25 doublons et zéro nouvelle simulation. Les essais synthétiques ont produit 1, 1, 0 et 0 paire aux distances respectives de 1 500, 1 999, 2 000 et 2 001 m.
+
 ## Livraison et déploiement
 
-Le paquet `outputs/publication/` contient les GeoJSON, les définitions et les aperçus WGS 84 de `GW_PostFire_Severity` (3 562 entités) et de `GW_PostFire_Villages` (60 entités), avec un `gw_key` stable et unique par couche. Les opérations restantes dans l’organisation SUP’COM sont le test SMTP, la publication, le partage au groupe et la validation du notebook hébergé avant planification. Les commandes, points de vérification et exigences d’accès figurent dans le [README](../README.md), le [guide de démonstration](DEMONSTRATION_GUIDE.md) et le [guide ArcGIS](ARCGIS_DEPLOYMENT.md).
+Le paquet local de démonstration contient les GeoJSON, les définitions et les aperçus WGS 84 de `GW_PostFire_Severity` (3 562 polygones) et de `GW_PostFire_Villages` (60 points), avec une clé `gw_key` unique par couche. Les opérations restantes dans l’organisation SUP’COM sont le test SMTP, la publication, le partage au groupe et la validation du notebook hébergé avant planification. [Guide de démonstration](DEMONSTRATION_GUIDE.md) · [Guide ArcGIS](ARCGIS_DEPLOYMENT.md)

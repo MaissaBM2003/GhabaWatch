@@ -1,59 +1,68 @@
-# Déploiement ArcGIS Online et courriel
+# Déploiement institutionnel du module 06
 
-## Préparer l’organisation SUP’COM
+## Aperçus et vérification manuelle
 
-1. Se connecter à l’organisation institutionnelle. Demander les privilèges de création de contenu, publication de couches hébergées, partage avec le groupe et exécution ou planification de notebooks selon les rôles nécessaires.
-2. Renseigner un profil sécurisé dans `ARCGIS_PROFILE` ou un client OAuth approuvé dans `ARCGIS_CLIENT_ID` avec `ARCGIS_URL`. Depuis ArcGIS Notebooks, employer `--home` pour la session `GIS("home")`.
-3. Lancer `& $py -m scripts.publish_arcgis --layer Villages --check-access`. Relever l’ID du groupe GhabaWatch et le consigner dans `arcgis.group_id`. Renseigner les `item_id` existants après vérification du propriétaire, du schéma et du groupe. Relancer le contrôle d’accès et examiner la définition affichée par l’aperçu.
-
-```mermaid
-flowchart LR
-    A[GeoJSON WGS 84] --> B[Aperçu du schéma et de la symbologie]
-    B --> C[Vérifier privilèges, groupe et propriétaire]
-    C --> D{Item ID configuré}
-    D -->|Non| E[Création privée]
-    D -->|Oui| F[Mise à jour contrôlée par clés]
-    E --> G[Vérification puis partage groupe]
-    F --> G
-    G --> H[Carte commune GhabaWatch]
-```
-
-## Appliquer après autorisation
-
-Préparer le paquet local et examiner les deux aperçus. Les GeoJSON sont en EPSG:4326 et incluent les clés stables `gw_key`. Les fichiers de définition donnent les types, les emprises, les crédits et la symbologie.
+Le paquet `outputs/demo-verifie/` contient `GW_PostFire_Severity.geojson` (3 562 polygones) et `GW_PostFire_Villages.geojson` (60 points), leurs schémas, définitions, aperçus et sommes SHA-256. La sévérité est en six couleurs identiques aux figures, sans contour visible. Les pop-ups recommandées donnent dates et superficie pour Severity, nom, zone, identifiant et source pour Villages. L’aperçu des 25 Alerts historiques a un fichier distinct.
 
 ```powershell
-& $py -m scripts.prepare_publication
-& $py -m scripts.publish_arcgis --layer Villages --input outputs/publication/GW_PostFire_Villages.geojson
-& $py -m scripts.publish_arcgis --layer Severity --input outputs/publication/GW_PostFire_Severity.geojson
-& $py -m scripts.publish_arcgis --layer Villages --check-access
-& $py -m scripts.publish_arcgis --layer Severity --check-access
-# Après autorisation, pour une nouvelle couche seulement
-& $py -m scripts.publish_arcgis --layer Villages --input outputs/publication/GW_PostFire_Villages.geojson --apply
-& $py -m scripts.publish_arcgis --layer Severity --input outputs/publication/GW_PostFire_Severity.geojson --apply
-# Pour un item existant déjà partagé, après configuration de son item_id et accord
-& $py -m scripts.publish_arcgis --layer Severity --input outputs/publication/GW_PostFire_Severity.geojson --apply --update --allow-shared-update
-
-# Le flux d’alertes possède un cycle de publication distinct
-& $py -m scripts.publish_arcgis --layer Alerts --apply
-# Pour un item déjà partagé, après autorisation explicite
-& $py -m scripts.publish_arcgis --layer Alerts --apply --update --allow-shared-update
+$py = (Resolve-Path ../../.venv/Scripts/python.exe).Path
+$pak = Join-Path $PWD 'outputs/demo-verifie'
+& $py -m scripts.publish_arcgis --layer Severity --input (Join-Path $pak 'GW_PostFire_Severity.geojson')
+& $py -m scripts.publish_arcgis --layer Villages --input (Join-Path $pak 'GW_PostFire_Villages.geojson')
+& $py -m scripts.publish_arcgis --layer Alerts --input (Join-Path $pak 'historical_alerts.geojson') --allow-replay
 ```
 
-Consigner immédiatement l’ID affiché à la création de chaque item. Si une étape échoue, examiner la couche créée et reprendre via son ID. Les lots d’édition sont transactionnels individuellement. L’outil compare les identifiants et met à jour les lignes existantes. Pour les instantanés Villages et Severity, une révision qui laisserait d’anciennes géométries en place demande une décision de l’équipe. Le flux Alerts accumule les observations. Le module refuse les cibles publiques et les données d’alerte rejouées ou synthétiques lors d’une publication. Les mises à jour de couches configurées requièrent une approbation distincte. Les items et leurs identifiants sont conservés.
+1. Dans ArcGIS Online SUP’COM, confirmer l’organisation active. Ouvrir **Groupes → GhabaWatch** et relever l’identifiant du groupe à partir de sa page, après contrôle du propriétaire et des utilisateurs.
+2. Dans **Contenu → Mon organisation**, rechercher les titres exacts `GW_PostFire_Severity`, `GW_PostFire_Villages` et `GW_PostFire_Alerts`. Pour chaque résultat, ouvrir sa page. Vérifier item ID, propriétaire, type **Feature Layer (hosted)**, service, géométrie, champs, `gw_key` et nombre d’entités. Les 3 562 polygones et 60 points sont les références locales. Le nombre d’alertes live dépend du flux.
+3. Ouvrir **Partager** et vérifier que le groupe destinataire est GhabaWatch. Dans **Map Viewer**, ouvrir la carte commune en tant que lecteur, et relever les IDs et les URL des sous-couches réellement présentes. Lire les pop-ups et les légendes en mode consultation. Une capture de Map Viewer seule établit une prévisualisation.
+4. Renseigner dans la copie de déploiement du YAML uniquement les IDs vérifiés. Si un titre a plusieurs correspondances, demander au propriétaire de désigner l’item institutionnel. Utiliser le profil ArcGIS autorisé ou `GIS("home")` côté Notebook. Le contrôle local d’accès après configuration est `& $py -m scripts.publish_arcgis --layer Villages --check-access`.
+5. Après autorisation d’écriture, l’administrateur utilise l’item existant, applique les champs, la symbologie de `*.definition.json` et les pop-ups de `*.preview.json`, partage avec le groupe et vérifie sur une session lecteur. Pour un item dont l’absence a été vérifiée, l’interface **Contenu → Nouvel élément → Votre appareil → Publier** accepte le GeoJSON de Severity ou de Villages. Vérifier les types et l’unicité de la clé avant toute utilisation par la CLI. Avec la CLI, une création exige `--apply --create` et une mise à jour `--apply --update` avec un ID. Une cible partagée exige aussi `--allow-shared-update`. La CLI vérifie propriétaire, schéma, groupe et correspondances existantes. [Gestion du partage Esri](https://developers.arcgis.com/python/latest/api-reference/arcgis.gis.toc.html)
+6. Pour Alerts, utiliser un résultat live récent dont le résumé et le GeoJSON correspondent. Les modes historique et synthétique sont rejetés côté écriture. La publication automatique requiert une orchestration distincte autorisée avec un item identifié et un contrôle de récupération après échec.
 
-Pour un déploiement manuel, utiliser **Contenu → Nouvel élément → Votre appareil** avec le GeoJSON EPSG:4326 produit, choisir **Publier en tant que couche d’entités hébergée**, saisir le titre `GW_PostFire_Severity`, `GW_PostFire_Villages` ou `GW_PostFire_Alerts`, puis ajouter les sources depuis le guide de données. Régler la symbologie Severity sur les valeurs uniques de `severity_code` et utiliser un point bleu pour les villages et orange pour les alertes. Partager uniquement avec le groupe GhabaWatch. Le schéma d’une couche importée manuellement doit être aligné sur celui de l’aperçu, dont `gw_key` unique, avant d’utiliser le script de mise à jour. Pour un item préexistant, passer par son propriétaire et le mécanisme de mise à jour compatible avec son mode de publication. Ajouter les couches par ID à la carte commune depuis Map Viewer, vérifier l’emprise et les pop-ups, puis enregistrer la carte avec les droits de l’équipe. [API Python ArcGIS](https://developers.arcgis.com/python/latest/api-reference/arcgis.features.managers.html) · [Partage par groupe](https://developers.arcgis.com/python/latest/guide/accessing-and-managing-groups/)
+## Contrôle du transport SMTP
 
-## Notebook hébergé
+Injecter `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURITY`, `ALERT_RECIPIENT` et `ALERT_APPROVED_RECIPIENTS` par l’environnement ou un coffre de secrets. Utiliser un nom d’hôte, une adresse d’expédition contrôlée et une seule boîte test présente dans la liste d’adresses approuvées. Choisir `starttls` sur le port défini par le prestataire (587 par défaut) ou `tls` (465 par défaut). Le contrôle de configuration est local.
 
-1. Importer `03_fire_alert.ipynb` comme élément Notebook. Déposer `scripts/` et `config/settings.yaml` ensemble dans un dossier persistant du workspace ArcGIS. Définir `GW_MODULE_DIR`, `GW_DATA_DIR` et `GW_OUTPUT_DIR` vers les emplacements persistants accessibles au notebook. Tester leur persistance par deux sessions distinctes.
-2. Tester les imports GeoPandas, Shapely ≥ 2, pyproj, requests, PyYAML et python-dotenv dans le runtime sélectionné. Installer les dépendances manquantes avec le mécanisme pris en charge par le runtime. Vérifier le coût et la disponibilité de ce runtime avec l’administrateur.
-3. Définir `GW_ARCGIS_VILLAGES_ITEM_ID` pour charger la couche de villages via `GIS("home")`, ou fournir le cache Overpass ou le GeoJSON brut dans l’emplacement de données. Tester le mode `LIVE_DRY_RUN`, l’horodatage de la source et le fichier `run_summary.json`.
-4. Définir `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_RECIPIENT` et `SMTP_SECURITY` via un mécanisme de secrets approuvé par l’organisation. Vérifier auprès de l’administrateur que le fournisseur autorise la connexion SMTP sortante, puis exécuter un test dédié vers une boîte autorisée. Une exécution `LIVE_SEND` exige `DRY_RUN=false` et `alert_approved=True`. Éviter les secrets dans les cellules, paramètres de tâche, sorties et fichiers partagés.
-5. Après validation, ouvrir **Tasks** dans l’éditeur. Créer une tâche avec `alert_mode="LIVE_DRY_RUN"`, vérifier l’horaire en Afrique/Tunis et examiner l’historique, le rapport de santé et les crédits lors des premiers cycles. Confirmer l’autorisation avant de basculer sur `LIVE_SEND` et activer `alert_approved`. Privilégier une exécution à la fois. [Planification ArcGIS Notebooks](https://doc.esri.com/en/arcgis-online/latest/create-maps/prepare-a-notebook-for-automated-execution.html)
+```powershell
+& $py -m scripts.send_alert --check
+```
 
-## Historique et reprise
+Après accord explicite pour un **message technique unique**, confirmer la boîte et le filtrage SMTP sortant avec le responsable. Exécuter les commandes ci-dessous depuis le dossier du module. Vérifier ensuite la remise auprès du destinataire avec le Message-ID d’exécution.
 
-La version fournie utilise SQLite sur un chemin persistant. Une transaction réclame l’alerte avant envoi. Les refus SMTP explicites sont réessayés lors d’un cycle suivant, jusqu’à trois tentatives pour une détection dans la fenêtre active. Une coupure ambiguë ou un arrêt après la réservation laisse l’entrée `pending`. Vérifier auprès du prestataire à l’aide du Message-ID stable. Si le prestataire confirme la prise en charge, passer l’état à `sent`. S’il confirme l’absence d’envoi, passer à `failed` avant une reprise. L’acceptation SMTP ne garantit pas la remise en boîte. Avec SQLite, examiner l’état via `SELECT alert_id,state,attempts,updated_at,error FROM alerts;`.
+```powershell
+$env:DRY_RUN = 'false'
+try {
+    & $py -m scripts.send_alert --send-test --approve-email
+} finally {
+    $env:DRY_RUN = 'true'
+}
+```
 
-Si le workspace ne persiste pas, la stratégie ArcGIS consiste à créer une **table hébergée privée dédiée** avec index unique sur `alert_id`, `state`, `mode`, `attempts`, `updated_at` et `error`. Remplacer le backend History par des appels `query` et `applyEdits` avec `rollbackOnFailure`, et utiliser une unique tâche active ou un verrou transactionnel externe pour la réclamation. Garder cette table privée même si la couche géographique est partagée. Cette adaptation demande un essai de persistance, concurrence, redémarrage et réconciliation dans le runtime réel.
+Une coupure après l’appel au transport peut être ambiguë. Consulter le journal SMTP avec le Message-ID avant de relancer. Dans le flux d’alertes, SQLite réclame atomiquement une alerte par clé. Les refus temporaires peuvent être repris jusqu’à trois tentatives tant que le point reste dans la fenêtre. Les refus définitifs passent à `rejected`. Les arrêts après réclamation et les résultats ambigus restent `pending` jusqu’à réconciliation. Examiner la base en lecture seule avec `SELECT alert_id,state,attempts,updated_at,error FROM alerts;`. Conserver la base et les traces du prestataire, puis faire réconcilier une entrée par le responsable après confirmation de sa remise ou de son absence de prise en charge.
+
+## Préparation du notebook hébergé
+
+L’archive locale `outputs/notebook03-arcgis.zip` contient le notebook, dix scripts, le YAML, les deux fichiers du jeu OSM dérivé et la liste des dépendances. Régénération locale depuis le module.
+
+```powershell
+$zip = Join-Path $PWD ('outputs/notebook03-' + [guid]::NewGuid() + '.zip')
+& $py -m scripts.hosted_preflight --bundle $zip
+```
+
+1. Obtenir les privilèges de création, d’exécution de notebooks et de tâches, ainsi que le budget de crédits du runtime. L’organisation choisit le runtime compatible et vérifie sa version réelle. Le code demande Python ≥ 3.11, les dépendances de `requirements-hosted.txt`, SQLite et l’API ArcGIS fournie par Esri. L’équipe a vérifié le précontrôle sur le Windows local avec l’API ArcGIS 2.4.4. [Créer un Notebook](https://doc.arcgis.com/en/arcgis-online/create-maps/create-a-notebook.htm) · [Crédits](https://doc.arcgis.com/en/arcgis-online/reference/credits.htm)
+2. Après autorisation, déposer le contenu du ZIP dans un dossier privé, par exemple `/arcgis/home/ghabawatch06`, et importer `notebooks/03_fire_alert.ipynb` comme item. Définir `GW_MODULE_DIR=/arcgis/home/ghabawatch06`, `GW_DATA_DIR=/arcgis/home/ghabawatch06/workspace/data` et `GW_OUTPUT_DIR=/arcgis/home/ghabawatch06/workspace/out`. Configurer `GW_ARCGIS_VILLAGES_ITEM_ID` avec l’item vérifié et accessible au compte exécutant. Le jeu historique inclus requiert les archives FIRMS en cas de rejeu sur le runtime. [Workspace Esri](https://doc.arcgis.com/en/arcgis-online/create-maps/work-with-content-in-a-user-workspace.htm)
+3. Dans une cellule de préparation du workspace privé, ajouter ce dossier Python au chemin d’import et lancer le précontrôle.
+
+```python
+import os
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(os.environ["GW_MODULE_DIR"])))
+from scripts.hosted_preflight import check
+check("write", require_arcgis=True)
+```
+
+4. Redémarrer le noyau, répéter la préparation avec `check("verify", require_arcgis=True)` et vérifier que le chemin est accessible depuis une exécution planifiée distincte. Le marqueur est dans une base de contrôle séparée. Si le runtime ne persiste pas SQLite entre tâches, il faut un backend durable avec clé unique et réclamation transactionnelle avant d’activer l’envoi.
+5. Exécuter 03 en `LIVE_DRY_RUN`, `alert_approved=False` et `DRY_RUN=true`. Vérifier l’accès Villages, la dernière mise à jour VIIRS, le résumé et les journaux. Avec autorisation de créer une tâche, ouvrir **Tasks → Create task**, configurer un seul cycle actif, renseigner le fuseau Afrique/Tunis et `alert_mode=LIVE_DRY_RUN`. Examiner l’historique des premiers cycles, leurs journaux, la persistance et la consommation réelle avant toute demande de bascule. [Tâches Esri](https://doc.esri.com/en/arcgis-online/latest/create-maps/prepare-a-notebook-for-automated-execution.html)
+
+À la clôture locale, l’organisation et les items d’équipe restent à inspecter avec une session autorisée. Le test du transport réel, la validation de persistance hébergée et l’exécution planifiée restent à réaliser.
