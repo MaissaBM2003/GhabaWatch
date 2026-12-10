@@ -1,0 +1,10 @@
+# Inventory for Notebook 03. ArcGIS API for Python comes from the Esri runtime.
+geopandas>=1,<2
+numpy>=1.26,<3
+packaging>=24
+pandas>=2.2,<4
+pyproj>=3.6,<4
+shapely>=2,<3
+requests>=2.32,<3
+python-dotenv>=1,<2
+PyYAML>=6,<7

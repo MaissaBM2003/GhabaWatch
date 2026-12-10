@@ -10,6 +10,6 @@ requests>=2.32,<3
 shapely>=2.0,<3
 PyYAML>=6,<7
 python-dotenv>=1,<2
-nbconvert>=7,<8
+nbclient>=0.10,<1
 ipykernel>=6,<8
 pytest>=8,<10

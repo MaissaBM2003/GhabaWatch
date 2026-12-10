@@ -1,0 +1,32 @@
+# Clôture post-audit · Module 06
+
+Remédiation vérifiée le 9 décembre 2026 sur `feature/post-incendie-alerte`, base Git `6b28871`. L’ancien artefact scientifique et son paquet de publication ont été copiés et inventoriés avant exécution dans `outputs/reference-pre-remediation/` (35 empreintes). Le blob indexé `3081b0be45126f422a3b8328c8c8f1e6ca4e6d4a` contient la variante utilisateur du notebook 01. La correction porte sur le fichier de travail, en conservant ses cellules d’exploration et graphiques.
+
+| Constat | Problème et cause | Correction et fichiers | Validation et statut | Blocage et action requise |
+|---|---|---|---|---|
+| P0-02 | Le notebook 01 dans l’index écrivait un rectangle avec marge 0,01° au chemin canonique. `HEAD` et le script utilisaient l’enveloppe convexe tamponnée. 02 consommait tout polygone à ce chemin. | `aoi.py`, `explore_firms.py`, `run_burn_pipeline.py`, `audit_burn.py`, `download_sentinel2.py`, notebooks 01/02. Fonction unique, contrôles d’empreintes et révision explicite. | **RESOLVED AND VERIFIED**. Les parcours A/B/C ont les mêmes détections, grilles, tableaux et exports. Écrasement inattendu rejeté avant création de la sortie. | Utiliser le paquet validé et refléter la correction dans le prochain commit choisi. |
+| P1-07 | Le rejeu dépendait de la fraîcheur du cache live et de l’export manuel de 46 localités. | `historical_villages.py`, `run_alert_pipeline.py`, `download_villages.py`, `demo/villages_historical.*`, `demonstrate.py`. Instantané de 60 points et manifeste de provenance ODbL. | **RESOLVED AND VERIFIED**. 25 paires au premier et second processus. 25 simulations puis 25 doublons. Aucun mélange avec l’historique live. | Conserver l’instantané pour reproduire la référence. |
+| P2-02 | Les IDs, le partage, l’exécution hébergée et le transport SMTP n’avaient pas été vérifiés. | `prepare_publication.py`, `publish_arcgis.py`, `hosted_preflight.py`, `requirements-hosted.txt`, notebook 03, `send_alert.py` et guide ArcGIS. Paquets, contrôles, procédure de lecture et test SMTP indépendant. | **BLOCKED BY EXTERNAL AUTHORIZATION**. Deux couches locales validées et ZIP hébergé vérifié. SMTP et accès ArcGIS testés localement ou par doublures. | L’équipe SUP’COM doit confirmer IDs, propriétaires, droits et carte, puis autoriser et observer test SMTP, persistance du runtime et tâche. |
+| P2-03 | L’emprise coupe une portion de la trace spectrale. Les seuils restent indicatifs et la validation terrain manque. | `audit_burn.py`, méthodologie et rapport final. Mesure du bord et sensibilité SCL documentées. | **PARTIALLY RESOLVED**. 470 pixels dNBR ≥ 0,10 dans la bande de 30 m au bord. Les exclusions SCL représentent jusqu’à 11,56 ha de signal dans le diagnostic. | Obtenir un contour indépendant, tester une zone élargie et vérifier la gravité au sol. |
+| P2-04 | Le lancement à la racine ne résolvait pas `scripts.config`. Le backend Tk pouvait faire échouer le rendu. Les dépendances et résultats manquaient d’identification reproductible. | `pytest.ini`, `burn_figures.py`, `requirements.txt`, verrou Windows, test de régression et `demonstrate.py`. Rendu Agg par figure, chemins isolés et manifeste d’exécution. | **RESOLVED AND VERIFIED** sur l’environnement local annoncé. 54 tests passent dans les deux contextes, 3 opt-in ignorés. `pip check`, compilation et versions vérifiées. | Vérifier un autre OS ou un autre runtime avant d’y déployer. La CI partagée reste hors du périmètre de ce module. |
+| P2-05 | Destinataire SMTP libre, risques d’écriture ArcGIS et chemins d’acquisition insuffisamment bornés. | `.env.example`, `send_alert.py`, `alert_storage.py`, `publish_arcgis.py`, `prepare_publication.py`, `config.py`, `preprocess.py`, `download_sentinel2.py`. Liste de destinataires, double opt-in, contrôles cible/partage/fraîcheur, redaction des erreurs et garde d’intégrité des archives. | **PARTIALLY RESOLVED**. Contrôles locaux vérifiés. Dépendances de démo limitées à `nbclient`, sans la dépendance Soup Sieve signalée par l’audit racine. | Mettre en place le coffre et les rôles du runtime, contrôler la liste de boîtes autorisées et les politiques de l’organisation. |
+
+## Résultats et intégrité
+
+| Indicateur | Rectangle du notebook indexé, audit | Chaîne corrigée |
+|---|---:|---:|
+| Aire projetée de l’AOI | 8 090,26 ha | 3 845,47 ha |
+| Pixels dans l’AOI | 202 254 | 96 138 |
+| Pixels valides | 201 691 | 95 836 |
+| Aire classée | 8 067,64 ha | 3 833,44 ha |
+| Aire à dNBR ≥ 0,10 | 2 440,48 ha | 2 090,12 ha |
+| Classes modérée forte et forte | 1 464,72 ha | 1 290,44 ha |
+| Polygones | 4 282 | 3 562 |
+
+L’emprise corrigée est un `Polygon` WGS 84, généré à partir de l’enveloppe convexe des 107 détections sélectionnées, tamponnée de 1 000 m en EPSG:32632 et intersectée avec le rectangle pilote. Le fingerprint normalisé est `844f3c624771dadb2788e9b90372ec2ea016c90357af298ec94e7165fd81f912`. Les octets du GeoJSON exporté donnent `b3082e73ffb63744c9fc40a6c9a9d11686c6c8bbbe8d87fa7a74d1dc4c7bad91`. Les empreintes du masque, des deux NBR, du dNBR, de la sévérité et du CSV concordent octet pour octet avec la sauvegarde. Le JSON de sévérité est identique après parsing. Le changement de fin de ligne explique la différence d’empreinte du fichier. L’AOI de référence est géométriquement identique après normalisation des anneaux. Les quatre SHA-256 par scène Sentinel-2 ont été revérifiés sur les entrées locales. Les cheminements, versions et dates d’exécution sont consignés dans le manifeste.
+
+Le manifeste OSM fixe le jeu normalisé par SHA-256 `fb1e6c2e0d1714db40d6ac44e1e36a9d31a71d4516326cc0d8f27c1cc26c74a8`. Sur le cas de Bargou, Aïn Boussaadia compte 14 paires et Dhamen El Karoub 11. Le parcours de démonstration ne requiert aucune requête externe. La sonde publique distincte VIIRS du 9 décembre 2026 à 18:34:10 UTC a observé une source éditée à 17:54:25 UTC et un résultat régional vide.
+
+## Livrables et suites
+
+Les modules sources et leurs notebooks, le jeu OSM normalisé et le verrou sont dans l’arborescence de M06. Les six figures scientifiques, la carte historique, les GeoJSON de préparation ArcGIS, le message simulé et l’exécution documentée sont dans `outputs/demo-verifie/`. Le ZIP pour Notebook 03 est dans `outputs/notebook03-arcgis.zip`. Les dossiers de résultats sont locaux et ignorés par Git. La note de l’audit initial n’est pas recalculée. [Guide de démo](DEMONSTRATION_GUIDE.md) · [Déploiement et autorisations](ARCGIS_DEPLOYMENT.md) · [Tests](TEST_REPORT.md)

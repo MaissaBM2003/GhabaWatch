@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GhabaWatch – Risque structurel (WFS)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.2.1/ol.css">
+<script src="https://cdn.jsdelivr.net/npm/ol@10.2.1/dist/ol.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, sans-serif; color: #16231d; }
+  #map { position: absolute; inset: 0; }
+  #panneau { position: absolute; top: 12px; right: 12px; width: 240px; background: #fff; padding: 12px 14px;
+             border-radius: 6px; box-shadow: 0 1px 6px #0005; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  label { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .c { width: 18px; height: 14px; border: 1px solid #0004; }
+  .n { margin-left: auto; color: #555; }
+  #etat { margin: 8px 0; } #etat.err { color: #b00020; }
+  button { font: inherit; } #acces input { width: 100%; box-sizing: border-box; margin: 4px 0; }
+  #popup { background: #fff; padding: 10px 12px; border-radius: 6px; box-shadow: 0 1px 6px #0006; min-width: 220px; }
+  #popup td { padding: 1px 8px 1px 0; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panneau">
+  <h1>Risque structurel d'incendie</h1>
+  <div id="legende"></div>
+  <div id="etat" role="status"></div>
+  <button data-zone="jendouba">Jendouba</button> <button data-zone="bargou">Bargou</button>
+  <form id="acces" hidden>
+    <p>Service non public : coller un jeton ArcGIS temporaire (non enregistré).</p>
+    <input id="jeton" type="password" autocomplete="off" aria-label="Jeton ArcGIS">
+    <button>Charger</button>
+  </form>
+</div>
+<div id="popup" hidden></div>
+<script>
+// --- Configuration : seule ligne à changer si le service change ---
+const WFS = new URLSearchParams(location.search).get('wfs') ||
+  'https://dservices-eu1.arcgis.com/Vx1BvPxWQ9O0WzWh/arcgis/services/W_risque_structurel_WFS/WFSServer';
+const PAGE = 2000;
+const CLASSES = { 1: ['Très faible', '#1a9641'], 2: ['Faible', '#a6d96a'], 3: ['Moyen', '#ffffbf'],
+                  4: ['Élevé', '#fdae61'], 5: ['Très élevé', '#d7191c'] };
+const ZONES = { jendouba: [8.55, 36.55, 9.05, 37.0], bargou: [9.45, 35.95, 9.75, 36.2] };
+
+const $ = id => document.getElementById(id);
+const visibles = new Set([1, 2, 3, 4, 5]);
+const styles = {};
+for (const k in CLASSES) styles[k] = new ol.style.Style({ fill: new ol.style.Fill({ color: CLASSES[k][1] + 'b3' }) });
+const source = new ol.source.Vector({ attributions:
+  'Données © OpenStreetMap contributors (ODbL), Copernicus Sentinel 2026 modifié, Copernicus DEM' });
+const couche = new ol.layer.Vector({ source, style: f => visibles.has(+f.get('classe')) ? styles[f.get('classe')] : null });
+const popup = new ol.Overlay({ element: $('popup'), positioning: 'bottom-center', offset: [0, -6], autoPan: true });
+const map = new ol.Map({ target: 'map', overlays: [popup],
+  layers: [new ol.layer.Tile({ source: new ol.source.OSM() }), couche],
+  view: new ol.View({ center: ol.proj.fromLonLat([9.15, 36.5]), zoom: 9 }) });
+
+for (const k in CLASSES) {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="checkbox" checked><span class="c" style="background:${CLASSES[k][1]}"></span>` +
+                `${k} – ${CLASSES[k][0]}<span class="n" id="n${k}"></span>`;
+  l.firstChild.onchange = e => { e.target.checked ? visibles.add(+k) : visibles.delete(+k); couche.changed(); $('popup').hidden = true; };
+  $('legende').append(l);
+}
+document.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => map.getView().fit(
+  ol.proj.transformExtent(ZONES[b.dataset.zone], 'EPSG:4326', 'EPSG:3857'), { padding: [30, 280, 30, 30], duration: 400 }));
+
+function etat(t, err) { $('etat').textContent = t; $('etat').className = err ? 'err' : ''; }
+
+async function appel(params, jeton) {
+  const u = new URL(WFS);
+  for (const [k, v] of Object.entries({ service: 'WFS', version: '2.0.0', ...params })) u.searchParams.set(k, v);
+  if (jeton) u.searchParams.set('token', jeton);
+  const r = await fetch(u);
+  if (r.status === 401 || r.status === 403 || r.status === 499) throw Object.assign(new Error('Accès refusé'), { acces: true });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.text();
+}
+
+// 1. GetCapabilities : nom exact de la couche et format GeoJSON éventuel
+async function decrire(jeton) {
+  const x = new DOMParser().parseFromString(await appel({ request: 'GetCapabilities' }, jeton), 'text/xml');
+  const tous = n => [...x.getElementsByTagNameNS('*', n)];
+  const type = tous('FeatureType')[0];
+  if (!type) throw new Error('Réponse GetCapabilities inattendue');
+  const formats = tous('Value').concat(tous('Format')).map(e => e.textContent.trim());
+  return { nom: type.getElementsByTagNameNS('*', 'Name')[0].textContent.trim(),
+           json: formats.find(f => /^(geojson|application\/(geo\+)?json)$/i.test(f)) };
+}
+
+// 2. GetFeature, page par page (le service limite le nombre d'entités par réponse)
+async function charger(jeton) {
+  source.clear();
+  etat('Connexion au WFS…');
+  try {
+    const d = await decrire(jeton);
+    const fmt = d.json ? new ol.format.GeoJSON() : new ol.format.WFS({ version: '2.0.0' });
+    const vus = new Set();
+    for (let debut = 0; ;) {
+      const p = { request: 'GetFeature', typeNames: d.nom, count: PAGE, startIndex: debut,
+                  srsName: 'urn:ogc:def:crs:EPSG::4326' };
+      if (d.json) p.outputFormat = d.json;
+      const lus = fmt.readFeatures(await appel(p, jeton));
+      if (!lus.length) break;
+      // Si le serveur ignore startIndex, la même page revient : on s'arrête
+      const cle = lus[0].getGeometry().getExtent().join();
+      if (vus.has(cle)) throw new Error('pagination non prise en charge par le service');
+      vus.add(cle);
+      for (const f of lus) {
+        const g = f.getGeometry();
+        // EPSG:4326 peut arriver en lat/lon : en Tunisie la longitude est toujours < 20
+        if (g.getFirstCoordinate()[0] > 20) g.applyTransform((a, b, n) => {
+          for (let i = 0; i < a.length; i += n) [a[i], a[i + 1]] = [a[i + 1], a[i]];
+          return a;
+        });
+        g.transform('EPSG:4326', 'EPSG:3857');
+      }
+      source.addFeatures(lus);
+      debut += lus.length;
+      etat(debut + ' cellules…');
+    }
+    const n = {};
+    source.forEachFeature(f => { n[f.get('classe')] = (n[f.get('classe')] || 0) + 1; });
+    for (const k in CLASSES) $('n' + k).textContent = n[k] || 0;
+    etat(source.getFeatures().length + ' cellules chargées par WFS');
+    $('acces').hidden = true;
+  } catch (e) {
+    etat(e.acces ? 'Accès refusé par le service.' : 'Erreur : ' + e.message, true);
+    if (e.acces) $('acces').hidden = false;
+  }
+}
+$('acces').onsubmit = e => { e.preventDefault(); const j = $('jeton').value.trim(); $('jeton').value = ''; charger(j); };
+
+map.on('singleclick', e => {
+  const f = map.forEachFeatureAtPixel(e.pixel, x => x);
+  $('popup').hidden = !f;
+  if (!f) return;
+  const v = (k, d) => Number(f.get(k)).toFixed(d);
+  const lignes = [['Pente', v('pente', 1) + '°', 's_pente'], ['Exposition', f.get('exposition'), 's_expo'],
+                  ['NDVI', v('ndvi', 2), 's_ndvi'], ['Dist. route', v('dist_route', 0) + ' m', 's_route']];
+  const c = +f.get('classe');
+  $('popup').replaceChildren();
+  const b = document.createElement('b'), t = document.createElement('table');
+  b.textContent = `${c} – ${CLASSES[c][0]} (score ${v('score', 2)})`;
+  for (const [a, x, s] of lignes) {
+    const r = t.insertRow();
+    for (const y of [a, x, v(s, 1) + ' / 5']) r.insertCell().textContent = y;
+  }
+  $('popup').append(b, t);
+  popup.setPosition(e.coordinate);
+});
+charger();
+</script>
+</body>
+</html>

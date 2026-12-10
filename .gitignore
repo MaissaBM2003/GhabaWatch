@@ -30,3 +30,6 @@ desktop.ini
 modules/risque_ia/outputs/
 .pytest_cache/
 *.joblib
+
+# Réglages locaux de l'éditeur
+.claude/settings.local.json

@@ -5,10 +5,18 @@
 | NASA FIRMS VIIRS NOAA-20 | 1er juin au 31 août 2026, 2 209 lignes | `raw/firms/fire_archive_J1V-C2_860488.csv` |
 | NASA FIRMS VIIRS NOAA-21 | Même fenêtre, 2 153 lignes | `raw/firms/fire_archive_J2V-C2_860489.csv` |
 | Copernicus Sentinel-2 L2A | Avant du 10 au 26 août et après du 1er au 15 septembre 2026 | `processed/sentinel2_candidates.csv`, puis `raw/sentinel2/fire_01/` |
-| OpenStreetMap | Export Turbo fourni de 46 objets et requête Overpass du 3 décembre 2026 | `raw/osm/` et `processed/villages.geojson` |
+| OpenStreetMap | Cache Overpass du 3 décembre 2026 et export manuel distinct | `raw/osm/` et `demo/villages_historical.geojson` |
 | Esri ArcGIS Living Atlas, VIIRS | Flux satellite proche du temps réel, fenêtre régionale de 24 h | `raw/viirs_live/latest_success.json` |
 
 Les chemins sont relatifs à `data/06-post-incendie-alerte/`. L’inventaire `firms_source_inventory.csv` contient les empreintes SHA-256, périodes, nombres de lignes et portraits de complétude. L’extrait NOAA-20 860483 est exclu pour éviter le recouvrement. Aucun extrait FIRMS couvrant septembre n’était disponible pour établir une continuité des observations après le 31 août.
+
+## Instantané historique OSM
+
+Le cache automatique contient la requête exacte et une base OSM datée du 3 décembre 2026 à 18:35:39 UTC. Le fichier cache a été écrit à 18:37:12 UTC. La requête sélectionne les nœuds, chemins et relations de type village ou hameau sur les deux boîtes tamponnées de 2 km. Elle a renvoyé 65 objets, soit 50 nœuds et 15 chemins. Après validation, déduplication et découpage par point représentatif, 46 nœuds et 14 chemins donnent 60 points (51 Jendouba, 9 Bargou). [Manifeste OSM](../demo/villages_historical.manifest.json)
+
+L’export Overpass Turbo porte le 3 décembre à 17:51:49 UTC. Il contient 46 nœuds, dont 30 villages et 16 hameaux. Ses 46 identifiants sont aussi dans le jeu automatique. Les différences sont 14 chemins supplémentaires à Jendouba. Le fichier manuel ne fournit ni sa requête ni ses emprises d’extraction. Il convient pour un repli explicitement sélectionné. Le calcul historique de référence charge l’instantané figé et vérifie sa somme SHA-256.
+
+Pour reproduire la normalisation à partir du cache original, lancer `python -m scripts.historical_villages <cache.json> <nouveau-dossier>/villages_historical.geojson`. La destination doit être nouvelle. Conserver l’attribution et comparer le manifeste avant d’adopter toute nouvelle version.
 
 ## Références
 

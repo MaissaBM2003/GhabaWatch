@@ -126,7 +126,8 @@ def read_hosted_villages(item_id: str, settings: dict) -> gpd.GeoDataFrame:
     return villages
 
 
-def load_villages(settings: dict, *, refresh: bool = False, local: Path | None = None) -> gpd.GeoDataFrame:
+def load_villages(settings: dict, *, refresh: bool = False, local: Path | None = None,
+                  publish_local: bool = True) -> gpd.GeoDataFrame:
     directory = data_dir(settings)
     cache = directory / "raw/osm/overpass_cache.json"
     manual = directory / settings["paths"]["villages_input"]
@@ -155,7 +156,8 @@ def load_villages(settings: dict, *, refresh: bool = False, local: Path | None =
             raise RuntimeError("Overpass : réponse incomplète. Réessayer ou importer un export Overpass Turbo.")
         write_json(cache, {"query": query, "data": raw})
     villages = normalize_villages(raw, settings)
-    write_geojson(directory / settings["paths"]["villages"], villages)
+    if publish_local:
+        write_geojson(directory / settings["paths"]["villages"], villages)
     logging.info("Localités surveillées : %d", len(villages))
     return villages
 

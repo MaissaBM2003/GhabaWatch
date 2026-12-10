@@ -16,6 +16,8 @@ from rasterio.features import geometry_mask, geometry_window
 from rasterio.warp import Resampling, reproject, transform_geom
 from rasterio.windows import Window, bounds as window_bounds
 
+from .config import path_within
+
 
 @dataclass(frozen=True)
 class Grid:
@@ -62,7 +64,7 @@ def find_acquisition(directory: Path, cfg: dict) -> Acquisition:
         stamp = datetime.fromisoformat(metadata["acquisition_utc"].replace("Z", "+00:00"))
         if stamp.tzinfo is None:
             raise ValueError(f"{manual} : préciser le fuseau UTC de l’acquisition")
-        paths = {band: directory / metadata["bands"][band] for band in required}
+        paths = {band: path_within(directory, metadata["bands"][band]) for band in required}
         units = metadata.get("units")
         if units == "reflectance":
             return Acquisition(paths, metadata, 1, dict.fromkeys(required, 0), False)

@@ -12,7 +12,8 @@ from rasterio.warp import transform_bounds
 from shapely.geometry import box, mapping
 
 from scripts import download_sentinel2
-from scripts.config import data_dir, http_session, write_geojson
+from scripts.aoi import EVENT_METADATA, persist_aoi
+from scripts.config import data_dir, file_sha256, http_session, write_geojson, write_json
 from scripts.download_fires import fetch_live
 from scripts.download_villages import load_villages, normalize_villages
 from scripts.publish_arcgis import prepare, upsert
@@ -28,7 +29,16 @@ def build_burn_fixture(root, settings):
     east = west + grid.transform.a * grid.width
     south = north + grid.transform.e * grid.height
     aoi = box(*transform_bounds(grid.crs, "EPSG:4326", west, south, east, north))
-    write_geojson(root / settings["paths"]["aoi"], gpd.GeoDataFrame(geometry=[aoi], crs=4326))
+    raw = root / "raw/firms"
+    raw.mkdir(parents=True)
+    inventory = []
+    for name in settings["firms"]["files"].values():
+        file = raw / name
+        file.write_text("synthetic input artifact", encoding="utf-8")
+        inventory.append({"fichier": name, "sha256": file_sha256(file)})
+    metadata = {"event_id": settings["event"]["id"], "input_files": inventory}
+    metadata["aoi"] = persist_aoi(settings, aoi, metadata)
+    write_json(root / EVENT_METADATA, metadata)
     return first, second
 
 

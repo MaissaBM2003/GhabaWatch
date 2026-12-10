@@ -139,7 +139,7 @@ def test_historical_isolation(tmp_path, monkeypatch, settings):
     monkeypatch.setattr(run_alert_pipeline, "load_firms", lambda _: (frame, None))
     villages = gpd.GeoDataFrame([{"village_id": "node/1", "name": "fixture", "zone": "jebel_bargou"}],
                                 geometry=gpd.points_from_xy([9.65], [36.07]), crs=4326)
-    monkeypatch.setattr(run_alert_pipeline, "load_villages", lambda *a, **kw: villages)
+    monkeypatch.setattr(run_alert_pipeline, "load_frozen", lambda _: (villages, {"sha256": "fixture", "features": 1}))
     result = run_alert_pipeline.run(settings, "HISTORICAL_REPLAY", approved=True)
     assert result["status"] == "historical" and result["simulated"] == 1
     assert (tmp_path / "processed/alerts_historical_replay.sqlite3").exists()
