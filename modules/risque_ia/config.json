@@ -1,0 +1,30 @@
+{
+  "data_dir": "../../data/risque_ia",
+  "output_dir": "outputs",
+  "timezone": "Africa/Tunis",
+  "zones": {
+    "jendouba_nord": [8.55, 36.55, 9.05, 37.00],
+    "jebel_bargou": [9.45, 35.95, 9.75, 36.20]
+  },
+  "tree_fraction_min": 0.20,
+  "weather_points": {
+    "jendouba_nord": [8.80, 36.775],
+    "jebel_bargou": [9.60, 36.075]
+  },
+  "weather_model": "era5",
+  "start_date": "2022-01-01",
+  "end_date": "2026-10-31",
+  "season_months": [6, 7, 8, 9, 10],
+  "train_years": [2022, 2023, 2024],
+  "validation_years": [2025],
+  "test_years": [2026],
+  "rain_threshold_mm": 1.0,
+  "dry_spell_lookback_days": 60,
+  "firms_satellite": "N20",
+  "firms_product": "VIIRS_NOAA20_SP",
+  "firms_confidence": ["n", "h"],
+  "random_seed": 42,
+  "n_estimators": 150,
+  "min_positive_evaluation": 20,
+  "export_date": "2026-08-28"
+}

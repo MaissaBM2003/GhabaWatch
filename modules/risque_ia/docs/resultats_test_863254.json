@@ -1,0 +1,667 @@
+{
+  "request_id": "863254",
+  "requested_local_period": [
+    "2026-06-01",
+    "2026-10-31"
+  ],
+  "timezone": "Africa/Tunis",
+  "coverage_basis": "Dates nationales représentées dans les CSV, avant filtres. Hypothèse explicite : l'export national contient toutes les détections disponibles pour chacune de ces journées UTC. La confirmation de demande indique Tunisie, 01/06–31/10/2026, source jpss1-viirs-c2, sans fuseau ni bornes propres à chaque traitement. La complétude intrajournalière et les bornes exactes SP/NRT ne sont pas certifiées. Un jour sans point local n'est pas une lacune ; un jour absent du fichier national reste inconnu.",
+  "request_confirmation": {
+    "provided_by": "utilisatrice, contenu du courriel NASA 863254",
+    "requested_dates_as_stated": [
+      "2026-06-01",
+      "2026-10-31"
+    ],
+    "country": "Tunisie",
+    "source": "jpss1-viirs-c2",
+    "timezone_stated": null,
+    "processing_specific_bounds_stated": false
+  },
+  "standard_test_complete": false,
+  "provisional_test_complete": false,
+  "metric_status": "conditionnel_export_national_complet_par_journee_representee",
+  "expected_cell_days": 233325,
+  "unknown_standard_cell_days": 94550,
+  "unknown_provisional_cell_days": 1525,
+  "unknown_provisional_dates": [
+    "2026-06-01"
+  ],
+  "cross_file_duplicate_raw_keys": 0,
+  "assigned_points_after_filters": 196,
+  "standard": {
+    "n": 138775,
+    "first_local_date": "2026-06-02",
+    "last_local_date": "2026-08-31",
+    "local_days": 91,
+    "rf": {
+      "n": 138775,
+      "positives": 47,
+      "threshold": 0.12735429340143634,
+      "precision": 0.000671366230278617,
+      "recall": 0.0851063829787234,
+      "f1": 0.0013322231473771858,
+      "average_precision": 0.0005595403586218818,
+      "confusion_matrix": [
+        [
+          132774,
+          5954
+        ],
+        [
+          43,
+          4
+        ]
+      ],
+      "confusion_order": "lignes observé [0,1], colonnes prédit [0,1]",
+      "brier": 0.0045157996167614475,
+      "reliability_bins": [
+        {
+          "score_min": 0.0,
+          "score_max": 0.1,
+          "n": 131564,
+          "positives": 43,
+          "mean_score": 0.007368248636187508,
+          "observed_frequency": 0.00032683712869782005
+        },
+        {
+          "score_min": 0.1,
+          "score_max": 0.2,
+          "n": 2628,
+          "positives": 1,
+          "mean_score": 0.14316940302485234,
+          "observed_frequency": 0.000380517503805175
+        },
+        {
+          "score_min": 0.2,
+          "score_max": 0.30000000000000004,
+          "n": 2547,
+          "positives": 2,
+          "mean_score": 0.23864185526738046,
+          "observed_frequency": 0.0007852375343541421
+        },
+        {
+          "score_min": 0.30000000000000004,
+          "score_max": 0.4,
+          "n": 1568,
+          "positives": 1,
+          "mean_score": 0.340922012298945,
+          "observed_frequency": 0.0006377551020408163
+        },
+        {
+          "score_min": 0.4,
+          "score_max": 0.5,
+          "n": 137,
+          "positives": 0,
+          "mean_score": 0.43523289150879035,
+          "observed_frequency": 0.0
+        },
+        {
+          "score_min": 0.5,
+          "score_max": 0.6000000000000001,
+          "n": 96,
+          "positives": 0,
+          "mean_score": 0.5817586228778493,
+          "observed_frequency": 0.0
+        },
+        {
+          "score_min": 0.6000000000000001,
+          "score_max": 0.7000000000000001,
+          "n": 193,
+          "positives": 0,
+          "mean_score": 0.6478540670835025,
+          "observed_frequency": 0.0
+        },
+        {
+          "score_min": 0.7000000000000001,
+          "score_max": 0.8,
+          "n": 42,
+          "positives": 0,
+          "mean_score": 0.7171230900232225,
+          "observed_frequency": 0.0
+        }
+      ],
+      "rare_events": false,
+      "probability_interpretation": "Score de prototype ; tableau de fiabilité descriptif, sans preuve de calibration hors échantillon.",
+      "limitations": "Null = métrique indéfinie. Maille-jours dépendants ; plusieurs positifs peuvent représenter le même incendie.",
+      "true_positives": 4,
+      "missed_positives": 43,
+      "false_alerts": 5954,
+      "true_negatives": 132774
+    },
+    "baseline": {
+      "n": 138775,
+      "positives": 47,
+      "threshold": 0.00019429265330904674,
+      "precision": 0.00033867771572689605,
+      "recall": 1.0,
+      "f1": 0.0006771261039316534,
+      "average_precision": 0.00033867771572689605,
+      "confusion_matrix": [
+        [
+          0,
+          138728
+        ],
+        [
+          0,
+          47
+        ]
+      ],
+      "confusion_order": "lignes observé [0,1], colonnes prédit [0,1]",
+      "brier": 0.0003385838601780154,
+      "reliability_bins": [
+        {
+          "score_min": 0.0,
+          "score_max": 0.1,
+          "n": 138775,
+          "positives": 47,
+          "mean_score": 0.0001942926533090468,
+          "observed_frequency": 0.00033867771572689605
+        }
+      ],
+      "rare_events": false,
+      "probability_interpretation": "Score de prototype ; tableau de fiabilité descriptif, sans preuve de calibration hors échantillon.",
+      "limitations": "Null = métrique indéfinie. Maille-jours dépendants ; plusieurs positifs peuvent représenter le même incendie.",
+      "true_positives": 47,
+      "missed_positives": 0,
+      "false_alerts": 138728,
+      "true_negatives": 0
+    }
+  },
+  "provisional_cumulative": {
+    "n": 231800,
+    "first_local_date": "2026-06-02",
+    "last_local_date": "2026-10-31",
+    "local_days": 152,
+    "rf": {
+      "n": 231800,
+      "positives": 70,
+      "threshold": 0.12735429340143634,
+      "precision": 0.0006706908115358819,
+      "recall": 0.05714285714285714,
+      "f1": 0.001325820351342393,
+      "average_precision": 0.00044019696657743545,
+      "confusion_matrix": [
+        [
+          225770,
+          5960
+        ],
+        [
+          66,
+          4
+        ]
+      ],
+      "confusion_order": "lignes observé [0,1], colonnes prédit [0,1]",
+      "brier": 0.0028373427388024694,
+      "reliability_bins": [
+        {
+          "score_min": 0.0,
+          "score_max": 0.1,
+          "n": 224558,
+          "positives": 66,
+          "mean_score": 0.0052981124824159195,
+          "observed_frequency": 0.00029391070458411635
+        },
+        {
+          "score_min": 0.1,
+          "score_max": 0.2,
+          "n": 2659,
+          "positives": 1,
+          "mean_score": 0.14282272653089753,
+          "observed_frequency": 0.000376081233546446
+        },
+        {
+          "score_min": 0.2,
+          "score_max": 0.30000000000000004,
+          "n": 2547,
+          "positives": 2,
+          "mean_score": 0.23864185526738046,
+          "observed_frequency": 0.0007852375343541421
+        },
+        {
+          "score_min": 0.30000000000000004,
+          "score_max": 0.4,
+          "n": 1568,
+          "positives": 1,
+          "mean_score": 0.340922012298945,
+          "observed_frequency": 0.0006377551020408163
+        },
+        {
+          "score_min": 0.4,
+          "score_max": 0.5,
+          "n": 137,
+          "positives": 0,
+          "mean_score": 0.43523289150879035,
+          "observed_frequency": 0.0
+        },
+        {
+          "score_min": 0.5,
+          "score_max": 0.6000000000000001,
+          "n": 96,
+          "positives": 0,
+          "mean_score": 0.5817586228778493,
+          "observed_frequency": 0.0
+        },
+        {
+          "score_min": 0.6000000000000001,
+          "score_max": 0.7000000000000001,
+          "n": 193,
+          "positives": 0,
+          "mean_score": 0.6478540670835025,
+          "observed_frequency": 0.0
+        },
+        {
+          "score_min": 0.7000000000000001,
+          "score_max": 0.8,
+          "n": 42,
+          "positives": 0,
+          "mean_score": 0.7171230900232225,
+          "observed_frequency": 0.0
+        }
+      ],
+      "rare_events": false,
+      "probability_interpretation": "Score de prototype ; tableau de fiabilité descriptif, sans preuve de calibration hors échantillon.",
+      "limitations": "Null = métrique indéfinie. Maille-jours dépendants ; plusieurs positifs peuvent représenter le même incendie.",
+      "true_positives": 4,
+      "missed_positives": 66,
+      "false_alerts": 5960,
+      "true_negatives": 225770
+    },
+    "baseline": {
+      "n": 231800,
+      "positives": 70,
+      "threshold": 0.00019429265330904674,
+      "precision": 0.0003019844693701467,
+      "recall": 1.0,
+      "f1": 0.0006037866045629016,
+      "average_precision": 0.0003019844693701467,
+      "confusion_matrix": [
+        [
+          0,
+          231730
+        ],
+        [
+          0,
+          70
+        ]
+      ],
+      "confusion_order": "lignes observé [0,1], colonnes prédit [0,1]",
+      "brier": 0.00030190487227765237,
+      "reliability_bins": [
+        {
+          "score_min": 0.0,
+          "score_max": 0.1,
+          "n": 231800,
+          "positives": 70,
+          "mean_score": 0.00019429265330904672,
+          "observed_frequency": 0.0003019844693701467
+        }
+      ],
+      "rare_events": false,
+      "probability_interpretation": "Score de prototype ; tableau de fiabilité descriptif, sans preuve de calibration hors échantillon.",
+      "limitations": "Null = métrique indéfinie. Maille-jours dépendants ; plusieurs positifs peuvent représenter le même incendie.",
+      "true_positives": 70,
+      "missed_positives": 0,
+      "false_alerts": 231730,
+      "true_negatives": 0
+    }
+  },
+  "provisional_extension_only": {
+    "n": 93025,
+    "first_local_date": "2026-09-01",
+    "last_local_date": "2026-10-31",
+    "local_days": 61,
+    "rf": {
+      "n": 93025,
+      "positives": 23,
+      "threshold": 0.12735429340143634,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "average_precision": 0.0002472453641494222,
+      "confusion_matrix": [
+        [
+          92996,
+          6
+        ],
+        [
+          23,
+          0
+        ]
+      ],
+      "confusion_order": "lignes observé [0,1], colonnes prédit [0,1]",
+      "brier": 0.0003334152651259621,
+      "reliability_bins": [
+        {
+          "score_min": 0.0,
+          "score_max": 0.1,
+          "n": 92994,
+          "positives": 23,
+          "mean_score": 0.002369370919145115,
+          "observed_frequency": 0.000247327784588253
+        },
+        {
+          "score_min": 0.1,
+          "score_max": 0.2,
+          "n": 31,
+          "positives": 0,
+          "mean_score": 0.1134335063336942,
+          "observed_frequency": 0.0
+        }
+      ],
+      "rare_events": false,
+      "probability_interpretation": "Score de prototype ; tableau de fiabilité descriptif, sans preuve de calibration hors échantillon.",
+      "limitations": "Null = métrique indéfinie. Maille-jours dépendants ; plusieurs positifs peuvent représenter le même incendie.",
+      "true_positives": 0,
+      "missed_positives": 23,
+      "false_alerts": 6,
+      "true_negatives": 92996
+    },
+    "baseline": {
+      "n": 93025,
+      "positives": 23,
+      "threshold": 0.00019429265330904674,
+      "precision": 0.0002472453641494222,
+      "recall": 1.0,
+      "f1": 0.0004943684979795374,
+      "average_precision": 0.0002472453641494222,
+      "confusion_matrix": [
+        [
+          0,
+          93002
+        ],
+        [
+          0,
+          23
+        ]
+      ],
+      "confusion_order": "lignes observé [0,1], colonnes prédit [0,1]",
+      "brier": 0.0002471870378689141,
+      "reliability_bins": [
+        {
+          "score_min": 0.0,
+          "score_max": 0.1,
+          "n": 93025,
+          "positives": 23,
+          "mean_score": 0.00019429265330904677,
+          "observed_frequency": 0.0002472453641494222
+        }
+      ],
+      "rare_events": false,
+      "probability_interpretation": "Score de prototype ; tableau de fiabilité descriptif, sans preuve de calibration hors échantillon.",
+      "limitations": "Null = métrique indéfinie. Maille-jours dépendants ; plusieurs positifs peuvent représenter le même incendie.",
+      "true_positives": 23,
+      "missed_positives": 0,
+      "false_alerts": 93002,
+      "true_negatives": 0
+    }
+  },
+  "demo_28_august": {
+    "date_cible": "2026-08-28",
+    "compared_to": "GW_IA_RisqueFeu.geojson",
+    "all_map_scores_and_classes_match": true,
+    "zones": {
+      "jendouba_nord": {
+        "retained_points": 19,
+        "detected_cells_all_grid": 9,
+        "detected_cells_retained_forest": 9,
+        "detected_cells_outside_forest_selection": 0,
+        "classes_on_forest_cells": {
+          "faible": 1,
+          "modéré": 0,
+          "élevé": 0,
+          "très élevé": 6,
+          "extrême": 2
+        }
+      },
+      "jebel_bargou": {
+        "retained_points": 2,
+        "detected_cells_all_grid": 2,
+        "detected_cells_retained_forest": 2,
+        "detected_cells_outside_forest_selection": 0,
+        "classes_on_forest_cells": {
+          "faible": 2,
+          "modéré": 0,
+          "élevé": 0,
+          "très élevé": 0,
+          "extrême": 0
+        }
+      }
+    }
+  },
+  "fixed_threshold": 0.12735429340143634,
+  "fixed_risk_boundaries": [
+    0.006118443857824705,
+    0.01129099182639946,
+    0.019397183512266606,
+    0.03664963173198966
+  ],
+  "baseline_frequency": 0.00019429265330904674,
+  "baseline_threshold": 0.00019429265330904674,
+  "protocol_limit_nrt": "Champ type absent du NRT : filtrage confiance identique, mais type végétation non vérifiable.",
+  "protected_sha256_before": {
+    "model": "497db869c1d9d8408a6fbdd29474e047554e5d0c651055cafe1012913556a2dc",
+    "validation": "5c38d8c9d3b10891a53f1e20ce00fee10c1895bd44fc2d01ffd3b53d3d3971e5",
+    "map": "0f71c80afc3c985f4a03d0dc80ef19c42978d6619571e15a3031d4207671b49d",
+    "grid": "0fe3cca9468d466e355c753453c11034aed2e82540ff9cf987ef444fd346ff5c",
+    "historical_dataset": "e80aebc4edc2a590d18c09d6ec00444dd0d2f39f4b651610893ba3a501ac27f8",
+    "weather": "a1ba926efdd39fb0b5b7e4d09cfa50efff1818a9f3685c022288feda5116b89e"
+  },
+  "protected_files_unchanged": true,
+  "inspection": [
+    {
+      "file": "fire_archive_J1V-C2_863254.csv",
+      "sha256": "0dd22b2dc6489482312a9c7b0240d0ccbeb4aaeab6b45229748724431ac9ceb0",
+      "processing": "standard",
+      "rows": 2209,
+      "columns": [
+        "latitude",
+        "longitude",
+        "brightness",
+        "scan",
+        "track",
+        "acq_date",
+        "acq_time",
+        "satellite",
+        "instrument",
+        "confidence",
+        "version",
+        "bright_t31",
+        "frp",
+        "daynight",
+        "type"
+      ],
+      "useful_columns": [
+        "longitude",
+        "latitude",
+        "acquired_utc",
+        "acq_date",
+        "acq_time",
+        "satellite",
+        "instrument",
+        "confidence",
+        "version",
+        "type"
+      ],
+      "satellites": {
+        "N20": 2209
+      },
+      "instruments": {
+        "VIIRS": 2209
+      },
+      "versions": {
+        "2": 2209
+      },
+      "confidence": {
+        "n": 1583,
+        "l": 415,
+        "h": 211
+      },
+      "types": {
+        "0": 1774,
+        "2": 428,
+        "3": 7
+      },
+      "type_filter_available": true,
+      "first_detection_utc": "2026-06-01T00:41:00+00:00",
+      "last_detection_utc": "2026-08-31T11:59:00+00:00",
+      "first_detection_utc_date": "2026-06-01",
+      "last_detection_utc_date": "2026-08-31",
+      "national_dates_absent_between_detections": [],
+      "raw_duplicate_keys": 0,
+      "retained_unique_national_points": 1377,
+      "coordinates_valid": true,
+      "zones": {
+        "jendouba_nord": {
+          "raw_points": 68,
+          "retained_points": 60,
+          "first_detection_utc_date": "2026-06-20",
+          "last_detection_utc_date": "2026-08-29"
+        },
+        "jebel_bargou": {
+          "raw_points": 41,
+          "retained_points": 35,
+          "first_detection_utc_date": "2026-07-13",
+          "last_detection_utc_date": "2026-08-31"
+        }
+      }
+    },
+    {
+      "file": "fire_nrt_J1V-C2_863254.csv",
+      "sha256": "dfa8964392f1b3ba7d3c2719a95ffc8922de05fce0414b341273a55fc33c9b16",
+      "processing": "nrt",
+      "rows": 1034,
+      "columns": [
+        "latitude",
+        "longitude",
+        "brightness",
+        "scan",
+        "track",
+        "acq_date",
+        "acq_time",
+        "satellite",
+        "instrument",
+        "confidence",
+        "version",
+        "bright_t31",
+        "frp",
+        "daynight"
+      ],
+      "useful_columns": [
+        "longitude",
+        "latitude",
+        "acquired_utc",
+        "acq_date",
+        "acq_time",
+        "satellite",
+        "instrument",
+        "confidence",
+        "version"
+      ],
+      "satellites": {
+        "N20": 1034
+      },
+      "instruments": {
+        "VIIRS": 1034
+      },
+      "versions": {
+        "2.0NRT": 1034
+      },
+      "confidence": {
+        "n": 896,
+        "l": 109,
+        "h": 29
+      },
+      "types": null,
+      "type_filter_available": false,
+      "first_detection_utc": "2026-09-01T00:20:00+00:00",
+      "last_detection_utc": "2026-10-31T01:37:00+00:00",
+      "first_detection_utc_date": "2026-09-01",
+      "last_detection_utc_date": "2026-10-31",
+      "national_dates_absent_between_detections": [],
+      "raw_duplicate_keys": 0,
+      "retained_unique_national_points": 925,
+      "coordinates_valid": true,
+      "zones": {
+        "jendouba_nord": {
+          "raw_points": 20,
+          "retained_points": 15,
+          "first_detection_utc_date": "2026-09-09",
+          "last_detection_utc_date": "2026-10-27"
+        },
+        "jebel_bargou": {
+          "raw_points": 86,
+          "retained_points": 86,
+          "first_detection_utc_date": "2026-09-01",
+          "last_detection_utc_date": "2026-10-18"
+        }
+      }
+    }
+  ],
+  "per_zone_rf": {
+    "jendouba_nord": {
+      "standard": {
+        "n": 112476,
+        "positives": 29,
+        "true_positives": 4,
+        "missed_positives": 25,
+        "false_alerts": 3201,
+        "true_negatives": 109246,
+        "precision": 0.0012480499219968799,
+        "recall": 0.13793103448275862,
+        "f1": 0.0024737167594310453,
+        "average_precision": 0.001192670562591732
+      },
+      "provisional": {
+        "n": 187872,
+        "positives": 29,
+        "true_positives": 4,
+        "missed_positives": 25,
+        "false_alerts": 3202,
+        "true_negatives": 184641,
+        "precision": 0.0012476606363069245,
+        "recall": 0.13793103448275862,
+        "f1": 0.002472952086553323,
+        "average_precision": 0.0010770274011154283
+      }
+    },
+    "jebel_bargou": {
+      "standard": {
+        "n": 26299,
+        "positives": 18,
+        "true_positives": 0,
+        "missed_positives": 18,
+        "false_alerts": 2753,
+        "true_negatives": 23528,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0006844366705958401
+      },
+      "provisional": {
+        "n": 43928,
+        "positives": 41,
+        "true_positives": 0,
+        "missed_positives": 41,
+        "false_alerts": 2758,
+        "true_negatives": 41129,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "average_precision": 0.0009333454744126753
+      }
+    }
+  },
+  "verification": {
+    "tests": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "13",
+      "time": "12.952",
+      "timestamp": "2026-12-10T15:26:07.007839+01:00",
+      "hostname": "hadilkarous"
+    },
+    "saved_labels_independently_checked": true,
+    "synthetic_data_used_for_metrics": false
+  }
+}

@@ -1,5 +1,6 @@
 # Environnement virtuel Python
 .venv/
+.venv-ia/
 venv/
 
 # Données locales (jeux de test, exports, photos) — non versionnées
@@ -24,6 +25,11 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Module IA : sorties reproductibles, caches et modèles locaux
+modules/risque_ia/outputs/
+.pytest_cache/
+*.joblib
 
 # Réglages locaux de l'éditeur
 .claude/settings.local.json
