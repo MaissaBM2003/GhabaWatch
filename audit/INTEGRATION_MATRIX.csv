@@ -1,0 +1,13 @@
+producteur,consommateur,format,schema_attendu,schema_observe,statut,blocage
+M01,M02 / portail,Feature Layer / REST,"id_incident, localisation WGS84, statut validé, date & visibilité","M01: localisation, date_observation, statut_validation; carte M02: danger + VIIRS",Aucun branchement,Vue autorisée et mapping absent
+M01,M03,Incident agent / REST,"incident validé et position, heure, gravité",XLSForm et doc Field Maps; consommateur absent,Manquant,Aucun scénario de validation vers réseau
+Living Atlas via M02,M06,FeatureServer,"détections WGS84, UTC, confiance, identifiant, fraîcheur",Même fournisseur direct via deux clients; M02 n’exporte aucun contrat,Source commune,Synchronisation et fenêtre communes absentes
+M02,M04,Météo / table,"zone, date information, prédicteurs, unités","M02: 7 délégations/jour, indice; M04: deux points ERA5, rain_7d/dry_days et J+1",Non connecté,Granularités et jeux de prédicteurs différents
+M04,M03,GeoJSON polygones,"cell_id, temps de validité, score de coût calibré","score_rf et risque_classe, grille 1 km; consommateur absent",Manquant,Aucun mapping score → coûts
+M05,M03,GeoJSON / WFS,"cell_id, classe, grille, date, provenance","zone, score, classe, libelle, grille 500 m; consommateur absent",Manquant,Réseau absent; grilles différentes
+M04,M02 / portail,GeoJSON / Feature Layer,"cell_id, date_cible, scores et classes",GW_IA_RisqueFeu.geojson (export CLI); web map météo ne le référence pas,Non connecté,Publication et ajout par ID nécessaires
+M05,M02 / portail,WFS ou Feature Layer,géométries EPSG:4326 et légende,"classe 1–5, score 1–5, WFS + OpenLayers autonome",Non connecté,Ressource de carte et CORS à confirmer
+M03,M06,GeoJSON / REST,"routes, périmètre d’intervention, ID événement, état",Aucune sortie M03; M06 ne consomme pas de parcours,Manquant,Aucune relation opérationnelle
+M06,M02 / portail,Feature Layer / REST,"gw_key, event_id, severity_code / alert_id, date, mode, accès",Severity et Villages préparés; Alerts local; IDs nuls,Préparation locale,Pas d’ajout dans la carte web ni accès groupe vérifié
+M06,M01 / Dashboard,ArcGIS REST,"liaison contrôlée anomalie ↔ incident, statut de validation",Pas de clé commune entre alert_id et objets Survey123,Non connecté,Événement et contrôle humain à définir
+M06 FIRMS notebook 01,M06 notebook 02,GeoJSON / chemins locaux,"AOI canonique avec paramètres, méthode et empreinte","HEAD: explore_firms; version indexée: rectangle marge 0,01° sous le même chemin",Incompatible dans l’index,"2 090,12 → 2 440,48 ha observés"

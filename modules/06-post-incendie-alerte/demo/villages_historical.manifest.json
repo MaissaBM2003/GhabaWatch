@@ -1,0 +1,39 @@
+{
+  "dataset": "bargou_2026_historical_villages",
+  "source": "https://overpass-api.de/api/interpreter",
+  "query": "[out:json][timeout:45];(nwr[\"place\"~\"^(village|hamlet)$\"](36.53196981148553,8.527522512540354,37.018028765477766,9.072477945897843);nwr[\"place\"~\"^(village|hamlet)$\"](35.93196832135596,9.427753363089503,36.218030872872774,9.772245779769637););out geom;",
+  "query_buffer_m": 2000,
+  "pilot_bounds": {
+    "jendouba": [
+      8.55,
+      36.55,
+      9.05,
+      37.0
+    ],
+    "jebel_bargou": [
+      9.45,
+      35.95,
+      9.75,
+      36.2
+    ]
+  },
+  "osm_base_utc": "2026-12-03T18:35:39Z",
+  "cache_recorded_utc": "2026-12-03T18:37:12.827081+00:00",
+  "retrieval_date_utc": "2026-12-03",
+  "retrieval_date_basis": "OSM base timestamp and local cache write date",
+  "raw_cache_sha256": "3f33c97d1aed0b51e48b322e160a9e90940ef9c44be484164383e4dd8917d4b9",
+  "sha256": "fb1e6c2e0d1714db40d6ac44e1e36a9d31a71d4516326cc0d8f27c1cc26c74a8",
+  "features": 60,
+  "zones": {
+    "jebel_bargou": 9,
+    "jendouba": 51
+  },
+  "osm_types": {
+    "node": 46,
+    "way": 14
+  },
+  "crs": "EPSG:4326",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors (ODbL)",
+  "license_url": "https://www.openstreetmap.org/copyright"
+}

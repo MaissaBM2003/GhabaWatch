@@ -42,7 +42,7 @@ class History:
                               AND attempts < ?""", (alert_id, attempts)).rowcount == 1
 
     def finish(self, alert_id: str, state: str, error: str | None = None) -> None:
-        if state not in {"sent", "failed", "pending"}:
+        if state not in {"sent", "failed", "pending", "rejected"}:
             raise ValueError("État SMTP invalide")
         with self.connect() as db:
             db.execute("""UPDATE alerts SET state=?, updated_at=CURRENT_TIMESTAMP, error=?

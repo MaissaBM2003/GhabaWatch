@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "global": {
+    "date": "2026-12-09",
+    "timezone": "Africa/Tunis",
+    "implementation_pct": 71.11,
+    "verification_directe_pct": 46.67,
+    "exigences": 45,
+    "preuves_reelles_exigences": 11,
+    "preuves_synthetiques_exigences": 10,
+    "score_modules_moyen_pct": 50.81,
+    "couverture_dimensions_ponderees_pct": 90,
+    "integration_intermodules_verifiee_sur_dix_liens": 0,
+    "operabilite": "Démonstration locale partielle, chaîne complète et exploitation non atteintes",
+    "bloquants_p0": 2,
+    "prioritaires_p1": 8
+  },
+  "refs": {
+    "head": "6b28871d3bbe0e19f0dee62e85eda11164daa93f",
+    "origin_main": "55898a928cc1efd162159990fcabcf079a81db1c",
+    "main_local": "e47b423b2f9be19c2ada5670fc1eac7a4453eeff",
+    "modification_indexee": "modules/06-post-incendie-alerte/notebooks/01_exploration_data.ipynb",
+    "blob_index": "3081b0be45126f422a3b8328c8c8f1e6ca4e6d4a"
+  },
+  "modules": [
+    {
+      "membre": 1,
+      "module": "Signalement citoyen",
+      "branche": "origin/feature/signalement-citoyen",
+      "commit": "735fe15",
+      "exigences": 5,
+      "implementation_pct": 70,
+      "verification_directe_pct": 20,
+      "reel": 0,
+      "synthetique": 1,
+      "science_pct": 50,
+      "deploiement_pct": null,
+      "documentation_pct": 75,
+      "dimensions_sur_4": [
+        3,
+        2,
+        1,
+        2,
+        null,
+        3
+      ],
+      "score": 57.35,
+      "poids_evalue_pct": 85,
+      "confiance": "Moyenne",
+      "justification": "XLSForm et générateur; modèle GPS contrôlé; 25 fictifs; documentation par appli; accès institutionnel indisponible"
+    },
+    {
+      "membre": 2,
+      "module": "Danger météo et portail",
+      "branche": "origin/p2-danger-meteo",
+      "commit": "29ac29a",
+      "exigences": 7,
+      "implementation_pct": 71.43,
+      "verification_directe_pct": 14.29,
+      "reel": 0,
+      "synthetique": 1,
+      "science_pct": 50,
+      "deploiement_pct": 50,
+      "documentation_pct": 75,
+      "dimensions_sur_4": [
+        3,
+        2,
+        1,
+        1,
+        2,
+        3
+      ],
+      "score": 53.75,
+      "poids_evalue_pct": 100,
+      "confiance": "Moyenne",
+      "justification": "Notebook avec sorties auteur, Instant Apps et captures; formule seule testée; écriture destructive et aucun test de service"
+    },
+    {
+      "membre": 3,
+      "module": "Intervention et évacuation",
+      "branche": "Aucune ref identifiée",
+      "commit": null,
+      "exigences": 5,
+      "implementation_pct": 0,
+      "verification_directe_pct": 0,
+      "reel": 0,
+      "synthetique": 0,
+      "science_pct": null,
+      "deploiement_pct": 0,
+      "documentation_pct": 0,
+      "dimensions_sur_4": [
+        0,
+        null,
+        null,
+        null,
+        0,
+        0
+      ],
+      "score": 0,
+      "poids_evalue_pct": 55,
+      "confiance": "Élevée sur les refs, faible hors dépôt",
+      "justification": "Aucun livrable traçable; accès aux travaux hors dépôt et cahier officiel indisponibles"
+    },
+    {
+      "membre": 4,
+      "module": "Risque IA",
+      "branche": "origin/hadil",
+      "commit": "8befc1f",
+      "exigences": 6,
+      "implementation_pct": 83.33,
+      "verification_directe_pct": 66.67,
+      "reel": 0,
+      "synthetique": 4,
+      "science_pct": 50,
+      "deploiement_pct": 0,
+      "documentation_pct": 100,
+      "dimensions_sur_4": [
+        4,
+        2,
+        3,
+        3,
+        0,
+        4
+      ],
+      "score": 68.75,
+      "poids_evalue_pct": 100,
+      "confiance": "Élevée sur code et tests, moyenne sur réel",
+      "justification": "Pipeline et 9 tests; généralisation et calibration non établies; GeoJSON local et publication explicitement non faite"
+    },
+    {
+      "membre": 5,
+      "module": "Risque structurel",
+      "branche": "origin/feature/risque-structurel",
+      "commit": "16a4e24",
+      "exigences": 5,
+      "implementation_pct": 90,
+      "verification_directe_pct": 60,
+      "reel": 0,
+      "synthetique": 3,
+      "science_pct": 50,
+      "deploiement_pct": 25,
+      "documentation_pct": 25,
+      "dimensions_sur_4": [
+        3,
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "score": 51.25,
+      "poids_evalue_pct": 100,
+      "confiance": "Moyenne",
+      "justification": "Indicateurs, couches et noyau testés en synthétique; MNT réel absent; WFS configuré sans déploiement vérifié"
+    },
+    {
+      "membre": 6,
+      "module": "Post-incendie et alertes",
+      "branche": "origin/feature/post-incendie-alerte",
+      "commit": "6b28871",
+      "exigences": 17,
+      "implementation_pct": 82.35,
+      "verification_directe_pct": 70.59,
+      "reel": 11,
+      "synthetique": 1,
+      "science_pct": 75,
+      "deploiement_pct": 25,
+      "documentation_pct": 100,
+      "dimensions_sur_4": [
+        3,
+        3,
+        4,
+        3,
+        1,
+        4
+      ],
+      "score": 73.75,
+      "poids_evalue_pct": 100,
+      "confiance": "Élevée sur local, faible sur production",
+      "justification": "Réel et tests reproductibles; AOI du notebook indexé divergente; sorties locales et guides solides; SMTP et ArcGIS non attestés"
+    }
+  ],
+  "tests": {
+    "m06_reference_auditee": {
+      "passes": 41,
+      "failed": 0,
+      "skipped": 3
+    },
+    "m04": {
+      "passes": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m06_premiere_tentative_backend": {
+      "passes": 39,
+      "failed": 2,
+      "skipped": 3
+    },
+    "notebooks_m06": {
+      "executions_ok": 4,
+      "notebooks_distincts": 3
+    },
+    "controles_hors_pytest": [
+      "M01 XLSForm et 25 signalements fictifs",
+      "M02 formule minimale et maximale",
+      "M05 topographie, classe et exports du noyau synthétique"
+    ],
+    "m06_origin_main": {
+      "passes": 37,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "m06": {
+    "firms": [
+      2209,
+      2153
+    ],
+    "zones": [
+      143,
+      118
+    ],
+    "event_detections": 107,
+    "confidence": {
+      "low": 11,
+      "nominal": 86,
+      "high": 10
+    },
+    "aoi_pixels": 96138,
+    "valid_pixels": 95836,
+    "classified_ha": 3833.44,
+    "dnbr_ge_0_10_ha": 2090.12,
+    "moderate_high_and_high_ha": 1290.44,
+    "geojson_polygons": 3562,
+    "after_staged_notebook_01_ha": 2440.48,
+    "villages": 60,
+    "villages_repli": 46,
+    "paires_historiques": 25,
+    "notifications_reelles_verifiees": 0,
+    "viirs_live_test": {
+      "status": "ok_empty",
+      "detected": 0,
+      "queried_utc": "2026-12-09T17:01:00.741298+00:00",
+      "updated_utc": "2026-12-09T16:54:41.640000+00:00"
+    }
+  },
+  "issues": [
+    {
+      "id": "P0-01",
+      "severite": "P0",
+      "responsable": "M03 + équipe",
+      "action": "Fournir une branche et un scénario intervention/évacuation rejouable avec réseau, points sûrs et localités",
+      "preuve": "Aucun artefact dans les refs examinées",
+      "acceptation": "Itinéraires, temps et carte vérifiés ou scénario partiel déclaré"
+    },
+    {
+      "id": "P0-02",
+      "severite": "P0",
+      "responsable": "M06",
+      "action": "Unifier l’AOI utilisée par 01, 02 et les exports, et verrouiller méthode et empreinte",
+      "preuve": "01 indexé, cellule 14, change 2 090,12 ha en 2 440,48 ha",
+      "acceptation": "Rejouer 01→02 depuis données propres et retrouver l’AOI choisie"
+    },
+    {
+      "id": "P1-01",
+      "severite": "P1",
+      "responsable": "Équipe Git",
+      "action": "Identifier la référence d’intégration et résoudre `.gitignore` avec Hadil",
+      "preuve": "Écarts origin/main et simulation merge-tree",
+      "acceptation": "Version de démonstration réunissant les modules approuvés et tests repassés"
+    },
+    {
+      "id": "P1-02",
+      "severite": "P1",
+      "responsable": "Équipe / ArcGIS",
+      "action": "Préparer une carte commune et contrôler accès jury et rôle lecteur",
+      "preuve": "Aucun raccord intermodule vérifié; accès institutionnel non attesté",
+      "acceptation": "Inventaire d’items, métadonnées et accès contrôlés sur une carte unique"
+    },
+    {
+      "id": "P1-03",
+      "severite": "P1",
+      "responsable": "M01",
+      "action": "Répéter signalement → agent → Dashboard, examiner accès StoryMap et confidentialité",
+      "preuve": "XLSForm avec téléphone; intégration publique restreinte; essais locaux fictifs",
+      "acceptation": "Validation avec compte jury/agent et vue publique sans données de contact"
+    },
+    {
+      "id": "P1-04",
+      "severite": "P1",
+      "responsable": "M02",
+      "action": "Rendre la démo météo rejouable sans écriture et faire valider le type de portail",
+      "preuve": "Instant Apps au lieu d’Experience Builder; étape delete/add",
+      "acceptation": "Rejeu local que le jury peut suivre; portail ou substitution validée"
+    },
+    {
+      "id": "P1-05",
+      "severite": "P1",
+      "responsable": "M04",
+      "action": "Faire apparaître le caractère expérimental du score et la portée de la validation 2025",
+      "preuve": "2/21 positifs détectés, AP 0,000333, test 2026 indisponible",
+      "acceptation": "Aucun score présenté comme probabilité; rapport et carte de démo cohérents"
+    },
+    {
+      "id": "P1-06",
+      "severite": "P1",
+      "responsable": "M05",
+      "action": "Fournir un kit MNT/NDVI/routes, contrôler le rendu/WFS si requis et corriger la version GeoServer avant son usage connecté",
+      "preuve": "Pas d’intrants ni exports réels dans la branche; GeoServer de secours local",
+      "acceptation": "Sortie réelle rejouable ou limite de démo annoncée; client lisible par le jury"
+    },
+    {
+      "id": "P1-07",
+      "severite": "P1",
+      "responsable": "M06",
+      "action": "Figer le cache OSM de 60, préparer cartes locales, et distinguer démo historique et flux",
+      "preuve": "46 objets via export manuel; lecture VIIRS fraîche et vide; 25 paires historiques vérifiées",
+      "acceptation": "Démo des 25 paires et de la simulation avec date/mode visibles"
+    },
+    {
+      "id": "P1-08",
+      "severite": "P1",
+      "responsable": "Équipe",
+      "action": "Récupérer l’énoncé SUP’COM et valider les scénarios obligatoires",
+      "preuve": "Spécification originale absente",
+      "acceptation": "Table de correspondance validée, notamment M03, Experience Builder et WFS"
+    },
+    {
+      "id": "P2-01",
+      "severite": "P2",
+      "responsable": "M02 + administrateur ArcGIS",
+      "action": "Remplacer remplacement destructif par mise à jour validée et définir le ciblage du partage",
+      "preuve": "Notebook M02 cellules 13 et 19",
+      "acceptation": "Mise à jour avec validation, contrôle de périmètre et reprise"
+    },
+    {
+      "id": "P2-02",
+      "severite": "P2",
+      "responsable": "M06 + administrateur ArcGIS",
+      "action": "Publier/relier les couches approuvées, puis homologuer SMTP et tâches persistantes",
+      "preuve": "IDs nuls; envois seulement simulés; programme d’alerte local",
+      "acceptation": "Exécution isolée approuvée, rapprochement SQLite et reprise sur incident"
+    },
+    {
+      "id": "P2-03",
+      "severite": "P2",
+      "responsable": "M04 + M06",
+      "action": "Valider terrain, spatialisations et temporalités indépendantes",
+      "preuve": "Validation 2025 faible; dNBR indicatif et tronqué",
+      "acceptation": "Données témoins, rapport d’incertitude et périmètre documentés"
+    },
+    {
+      "id": "P2-04",
+      "severite": "P2",
+      "responsable": "Équipe DevOps",
+      "action": "Automatiser les suites en environnement verrouillé, scanner dépendances, publier un manifeste de données",
+      "preuve": "Aucune CI, contraintes hétérogènes, moteur graphique dépendant du poste",
+      "acceptation": "Rejeu depuis machine neuve et scan daté"
+    },
+    {
+      "id": "P2-05",
+      "severite": "P2",
+      "responsable": "M01 + M05 + M06",
+      "action": "Protection des contacts, jetons, rôles, CORS, destinations et journaux",
+      "preuve": "Contact XLSForm, WFS par jeton, email paramétrable",
+      "acceptation": "Revue d’accès, liste d’autorisation et procédures de rotation"
+    },
+    {
+      "id": "P3-01",
+      "severite": "P3",
+      "responsable": "Équipe",
+      "action": "Ajouter historique de plusieurs événements et suivi de tendances",
+      "preuve": "Un seul cas post-incendie validé techniquement",
+      "acceptation": "Démonstrations supplémentaires comparables"
+    }
+  ],
+  "securite_dependencies": {
+    "source": "OSV PyPI",
+    "couples_uniques": 168,
+    "couples_signales": 1,
+    "dependance": "soupsieve==2.10",
+    "avis": [
+      "CVE-2026-126190",
+      "CVE-2026-126191",
+      "CVE-2026-126193"
+    ]
+  }
+}

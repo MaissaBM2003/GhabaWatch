@@ -1,5 +1,6 @@
 """Common configuration, geospatial I/O and HTTP settings."""
 import json
+from hashlib import file_digest
 import logging
 import os
 from pathlib import Path
@@ -17,7 +18,8 @@ MODULE = Path(__file__).resolve().parents[1]
 
 
 def load_settings() -> dict:
-    load_dotenv(MODULE / ".env")
+    if os.getenv("PYTHON_DOTENV_DISABLED", "").strip().lower() not in {"1", "true", "yes"}:
+        load_dotenv(MODULE / ".env")
     with (MODULE / "config/settings.yaml").open(encoding="utf-8") as stream:
         settings = yaml.safe_load(stream)
     logging.basicConfig(level=settings["logging"], format="%(levelname)s %(message)s")
@@ -32,6 +34,21 @@ def output_dir(settings: dict) -> Path:
     return Path(os.environ.get("GW_OUTPUT_DIR") or MODULE / settings["paths"]["outputs"])
 
 
+def path_within(root: Path, relative: str | Path) -> Path:
+    relative = Path(relative)
+    if relative.is_absolute() or relative.drive or ".." in relative.parts:
+        raise ValueError(f"Chemin relatif de données invalide : {relative.name}")
+    destination = (root / relative).resolve()
+    if not destination.is_relative_to(root.resolve()):
+        raise ValueError(f"Chemin de données hors du répertoire prévu : {relative.name}")
+    return destination
+
+
+def file_sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
 def zone_shapes(settings: dict, buffer_m: float = 0) -> gpd.GeoSeries:
     polygons = {key: box(b["west"], b["south"], b["east"], b["north"])
                 for key, b in settings["areas"].items()}
@@ -43,7 +60,7 @@ def zone_shapes(settings: dict, buffer_m: float = 0) -> gpd.GeoSeries:
 
 def write_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
+    with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False) as file:
         temporary = Path(file.name)
         try:
             json.dump(payload, file, ensure_ascii=False, indent=2, allow_nan=False)
@@ -70,5 +87,6 @@ def get_json(session: requests.Session, url: str, **params) -> dict:
         response.raise_for_status()
         data = response.json()
     if "error" in data:
-        raise RuntimeError(f"Service {url} : {data['error'].get('message', 'erreur API')}")
+        code = data["error"].get("code") if isinstance(data["error"], dict) else None
+        raise requests.RequestException(f"Erreur API distante ({code if isinstance(code, int) else 'sans code'})")
     return data

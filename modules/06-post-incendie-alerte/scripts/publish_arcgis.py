@@ -1,14 +1,16 @@
 """Preview, publish and upsert Module 06 feature layers by explicit item ID."""
 import argparse
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+import re
 
 from shapely import normalize
 from shapely.geometry import shape
 from shapely.geometry.polygon import orient
 
-from .config import data_dir, load_settings, output_dir, zone_shapes
+from .config import data_dir, file_sha256, load_settings, output_dir, zone_shapes
 from .download_fires import stable_id
 
 SCHEMAS = {
@@ -39,8 +41,8 @@ def renderer(layer: str, settings: dict) -> dict:
         return {"type": "uniqueValue", "field1": "severity_code", "uniqueValueInfos": [
             {"value": str(code), "label": label, "symbol": {
                 "type": "esriSFS", "style": "esriSFSSolid",
-                "color": [int(color[i:i + 2], 16) for i in (1, 3, 5)] + [190],
-                "outline": {"type": "esriSLS", "style": "esriSLSSolid", "color": [0, 0, 0, 0], "width": 0},
+                "color": [int(color[i:i + 2], 16) for i in (1, 3, 5)] + [255],
+                "outline": {"type": "esriSLS", "style": "esriSLSNull", "color": [0, 0, 0, 0], "width": 0},
             }} for code, (label, color) in enumerate(zip(classes["labels"], classes["colors"]), 1)
         ]}
     return {"type": "simple", "symbol": {
@@ -48,6 +50,18 @@ def renderer(layer: str, settings: dict) -> dict:
         "color": [25, 103, 124, 255] if layer == "Villages" else [209, 72, 36, 255],
         "outline": {"type": "esriSLS", "style": "esriSLSSolid", "color": [255, 255, 255, 255], "width": 1},
     }}
+
+
+def popup(layer: str) -> dict:
+    title, fields = {
+        "Severity": ("{severity_class}", {"event_id": "Événement", "before_utc": "Acquisition avant (UTC)",
+                                          "after_utc": "Acquisition après (UTC)", "area_ha": "Aire (ha)"}),
+        "Villages": ("{name}", {"zone": "Zone pilote", "village_id": "Identifiant OSM", "source": "Source"}),
+        "Alerts": ("Point chaud près de {village_name}", {"detected_at_utc": "Observation (UTC)",
+                    "distance_m": "Distance (m)", "confidence": "Confiance", "processing_mode": "Mode"}),
+    }[layer]
+    return {"title": title, "fieldInfos": [{"fieldName": field, "label": label, "visible": True}
+                                          for field, label in fields.items()]}
 
 
 def product_path(settings: dict, layer: str) -> Path:
@@ -181,23 +195,29 @@ def upsert(layer, records: list, *, snapshot: bool) -> None:
 
 
 def apply(settings: dict, layer_name: str, definition: dict, records: list, *, home: bool, update: bool,
-          allow_shared_update: bool = False) -> str:
-    from arcgis.features import FeatureLayerCollection
-
+          allow_shared_update: bool = False, create: bool = False) -> str:
     cfg = settings["arcgis"]
     target = cfg["layers"][layer_name]
+    if ((target["item_id"] and (not update or create))
+            or (not target["item_id"] and (not create or update))):
+        raise ValueError("Arrêt avant connexion : renseigner l’item et --update ou autoriser --create")
+    if target["item_id"] and not re.fullmatch(r"[0-9a-fA-F]{32}", target["item_id"]):
+        raise ValueError("Identifiant ArcGIS invalide")
+    from arcgis.features import FeatureLayerCollection
+
     gis = connect(home)
     me, group = check_group(gis, cfg, create=not target["item_id"])
     if target["item_id"]:
-        if not update:
-            raise ValueError("Une modification de couche existante requiert --update")
         item = gis.content.get(target["item_id"])
-        if item is None or item.owner != me.username or item.type != "Feature Service" or item.access == "public":
+        if (item is None or item.owner != me.username or item.type != "Feature Service"
+                or "Hosted Service" not in (item.typeKeywords or []) or item.access == "public"):
             raise PermissionError("Type, propriétaire ou accès de la couche incompatible")
         if item.access != "private" and not allow_shared_update:
             raise PermissionError("Une couche partagée requiert --allow-shared-update")
         if item.access == "org":
             raise PermissionError("Couche partagée à toute l’organisation ; choisir une cible dédiée")
+        if item.access != "private" and {entry.id for entry in item.sharing.groups.list()} != {group.id}:
+            raise PermissionError("Partages de la couche non limités au groupe configuré")
         if item.title != target["title"] or len(item.layers) != 1:
             raise ValueError("La structure de la couche cible diffère de la définition attendue")
         layer = item.layers[0]
@@ -207,6 +227,9 @@ def apply(settings: dict, layer_name: str, definition: dict, records: list, *, h
                 or any(fields.get(field["name"]) != field["type"] for field in definition["fields"])):
             raise ValueError("Schéma ArcGIS incompatible avec le module")
     else:
+        matches = gis.content.search(query=f'title:"{target["title"]}" AND type:"Feature Service"', max_items=100)
+        if any(item.title == target["title"] for item in matches):
+            raise ValueError("Une couche de ce titre est visible. Vérifier son ID avant toute création.")
         item = gis.content.create_service(
             name=target["title"], service_type="featureService",
             create_params={"name": target["title"], "capabilities": "Query,Create,Update,Editing",
@@ -236,6 +259,7 @@ def main() -> None:
     parser.add_argument("--allow-replay", action="store_true")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--update", action="store_true")
+    parser.add_argument("--create", action="store_true")
     parser.add_argument("--allow-shared-update", action="store_true")
     parser.add_argument("--check-access", action="store_true")
     parser.add_argument("--home", action="store_true")
@@ -249,9 +273,15 @@ def main() -> None:
     path = args.input or product_path(settings, args.layer)
     if args.apply and args.allow_replay:
         parser.error("La relecture historique est limitée à l’aperçu")
+    if args.apply and args.update == args.create:
+        parser.error("--apply requiert exactement une opération : --update ou --create")
     if args.apply and args.layer == "Alerts":
         health = json.loads(path.with_name("run_summary.json").read_text(encoding="utf-8"))
-        if health.get("status") not in {"ok", "ok_empty"}:
+        minimum = datetime.now(timezone.utc) - timedelta(hours=settings["alert"]["max_source_age_hours"])
+        if (health.get("status") not in {"ok", "ok_empty"}
+                or health.get("mode") not in {"LIVE_DRY_RUN", "LIVE_SEND"}
+                or health.get("alerts_geojson_sha256") != file_sha256(path)
+                or datetime.fromisoformat(health["updated_utc"]) < minimum):
             parser.error("Une exécution VIIRS réussie doit accompagner les alertes à publier")
     if args.apply and args.layer == "Severity":
         quality = json.loads(path.with_name("preprocessing_quality.json").read_text(encoding="utf-8"))
@@ -261,12 +291,15 @@ def main() -> None:
         ):
             parser.error("Les données Sentinel-2 doivent passer le contrôle qualité")
     definition, records = prepare(settings, args.layer, path, allow_replay=args.allow_replay)
+    if args.apply and args.layer == "Alerts" and (health["alerts"] != len(records)
+            or any(row["attributes"]["processing_mode"] != health["mode"] for row in records)):
+        parser.error("Le flux d’alertes ne correspond pas au cycle de collecte")
     print(json.dumps({"mode": "apply" if args.apply else "preview", "file": str(path), "features": len(records),
                       "item_id": target["item_id"], "group_id": settings["arcgis"]["group_id"],
-                      "definition": definition}, indent=2, ensure_ascii=False))
+                      "definition": definition, "popupInfo": popup(args.layer)}, indent=2, ensure_ascii=False))
     if args.apply:
         print(apply(settings, args.layer, definition, records, home=args.home, update=args.update,
-                    allow_shared_update=args.allow_shared_update))
+                    allow_shared_update=args.allow_shared_update, create=args.create))
 
 
 if __name__ == "__main__":

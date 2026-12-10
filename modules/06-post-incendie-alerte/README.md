@@ -32,51 +32,40 @@ Depuis la racine du dépôt, l’environnement dédié évite de modifier les d�
 Set-Location modules/06-post-incendie-alerte
 py -3.13 -m venv .venv-module06
 $py = (Resolve-Path ./.venv-module06/Scripts/python.exe).Path
-& $py -m pip install -r requirements.txt
+& $py -m pip install -r requirements.lock-win-py313.txt
 & $py -m pip check
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # Seulement pour les commandes ArcGIS authentifiées
 & $py -m pip install arcgis
 ```
 
-Dans le dépôt de travail existant, la commande `$py = (Resolve-Path ../../.venv/Scripts/python.exe).Path` sélectionne l’environnement déjà validé. `GW_DATA_DIR` et `GW_OUTPUT_DIR` permettent de placer les données et les sorties dans un espace de travail persistant. Le YAML centralise les zones, dates, seuils, chemins, critères de masquage et identifiants ArcGIS. Les secrets viennent de l’environnement ou du fichier local `.env`.
+Dans le dépôt de travail existant, `$py = (Resolve-Path ../../.venv/Scripts/python.exe).Path` sélectionne l’environnement déjà validé. Le verrou couvre les dépendances locales de calcul et de test sur Windows x64, Python 3.13.5. Sur une autre plateforme, partir de `requirements.txt` et vérifier les versions et la suite. Le SDK ArcGIS est géré séparément. `GW_DATA_DIR` et `GW_OUTPUT_DIR` isolent les données et les sorties. Le YAML centralise les paramètres scientifiques et les cibles ArcGIS. Les secrets sont injectés par l’environnement ou un fichier local `.env` exclu par Git.
 
 ## Exécution
 
-Depuis le dossier du module, après avoir placé les deux archives d’origine dans `../../data/06-post-incendie-alerte/raw/firms/` :
+Depuis le dossier du module, le parcours de démonstration utilise les archives FIRMS et les SAFE locaux. Il crée un espace temporaire et un dossier de livrables choisi par l’utilisateur.
 
 ```powershell
-& $py -m scripts.explore_firms
-& $py -m scripts.download_sentinel2
-& $py -m scripts.download_villages --refresh
-& $py -m scripts.run_alert_pipeline --mode HISTORICAL_REPLAY
-& $py -m scripts.run_alert_pipeline --mode LIVE_DRY_RUN
-& $py -m scripts.run_alert_pipeline --mode SYNTHETIC_TEST
-& $py -m scripts.publish_arcgis --layer Villages
-& $py -m pytest -q
-# Tests publics, sélection explicite
-$env:GW_RUN_LIVE_TESTS = '1'
-& $py -m pytest -q -m live
-Remove-Item Env:GW_RUN_LIVE_TESTS
+$pak = Join-Path $PWD ('outputs/demo-' + [guid]::NewGuid())
+& $py -m scripts.demonstrate --package $pak --verify-notebooks
 ```
 
-En cas d’accès Overpass indisponible, le module accepte l’export local `raw/osm/villages.geojson` ou un fichier passé à `scripts.download_villages --local`. Le guide de démonstration détaille la procédure Overpass Turbo.
+Le rejeu historique vérifie l’instantané versionnable de 60 points OSM normalisés et ignore le cache live. `--villages <export>` sélectionne explicitement un autre jeu pour une étude. En mode live, l’item hébergé contrôlé, le cache Overpass ou l’export local fournissent les villages. `--refresh-villages` effectue un rafraîchissement live explicite. [Données](docs/DATA_SOURCES.md) · [Démonstration](docs/DEMONSTRATION_GUIDE.md)
 
-### Acquisition et traitement Sentinel-2
+### Validation et cartographie Sentinel-2
 
-Le catalogue public fournit une liste classée des paires. Le classement privilégie une paire en ligne, une couverture complète, une tuile commune et la proximité de l’événement, puis exploite la nébulosité de la tuile. Le contrôle local SCL intervient au traitement. La paire préliminaire de la tuile 32SNE utilise les scènes du 25 août et du 3 septembre. Le périmètre du feu évoluait encore le 1er septembre et le feu a été signalé comme contenu le 2 septembre. Le contrôle satellitaire des détections en septembre nécessite un extrait FIRMS supplémentaire. [Dépêche TAP du 1er septembre](https://www.tap.info.tn/ar/ويب-سيت-أخر-الأخبار-Portal-Top-Slide/20538035-سليانة-تواصل-جهود) · [Mosaïque FM du 2 septembre](https://www.mosaiquefm.net/mobile/fr/actualite-regional-tunisie/1528989/siliana-l-incendie-du-mont-bargou-sous-controle)
+Le bilan réel utilise Sentinel-2C du 25 août et Sentinel-2A du 3 septembre 2026, tuile 32SNE. Les deux produits L2A sont disponibles dans les dossiers locaux `raw/sentinel2/fire_01/before` et `after`. Le feu a été signalé comme contenu le 2 septembre. [Mosaïque FM du 2 septembre](https://www.mosaiquefm.net/mobile/fr/actualite-regional-tunisie/1528989/siliana-l-incendie-du-mont-bargou-sous-controle)
 
 ```powershell
-$before = 'b761d42a-6f77-425b-8798-a11549a1950b'
-$after = '62a854a4-6b40-4aa8-9318-45f6a854e3e2'
-& $py -m scripts.download_sentinel2 --download $before $after
-# Après contrôle de la taille et configuration du compte CDSE
-& $py -m scripts.download_sentinel2 --download $before $after --apply
-& $py -m scripts.run_burn_pipeline
-& $py -m scripts.publish_arcgis --layer Severity
+# Vérification et figures à partir des produits locaux existants
+& $py -m scripts.audit_burn
+& $py -m scripts.burn_figures
+& $py -m scripts.prepare_publication
+& $py -m scripts.publish_arcgis --layer Severity --input outputs/publication/GW_PostFire_Severity.geojson
+& $py -m scripts.publish_arcgis --layer Villages --input outputs/publication/GW_PostFire_Villages.geojson
 ```
 
-L’aperçu des actifs sélectionnés totalise environ 125 Mo. L’option `--archive` télécharge le produit entier dans un ZIP. Le repli manuel consiste à rechercher les identifiants ou noms de produits dans Copernicus Browser, puis à extraire un SAFE par sous-dossier `raw/sentinel2/fire_01/before` et `after`. En cas de changement de fenêtre, passer `--before AAAA-MM-JJ AAAA-MM-JJ` ou `--after AAAA-MM-JJ AAAA-MM-JJ` avec `--reason 'motif scientifique'`. [Copernicus Browser](https://browser.dataspace.copernicus.eu/) · [API CDSE OData](https://documentation.dataspace.copernicus.eu/APIs/OData.html)
+Pour calculer dans un nouveau workspace, lancer `& $py -m scripts.explore_firms`, puis `& $py -m scripts.run_burn_pipeline` et `& $py -m scripts.audit_burn`. Le notebook 01 utilise la même fonction. Chaque calcul vérifie l’événement, les CSV et l’empreinte de l’AOI. Pour réviser volontairement l’emprise, conserver le dossier de référence, préparer un workspace distinct et exécuter `& $py -m scripts.explore_firms --regenerate-aoi`. Relancer tous les produits dépendants. Le catalogue `scripts.download_sentinel2` reste disponible pour étudier une autre paire. [Copernicus Browser](https://documentation.dataspace.copernicus.eu/Applications/Browser.html) · [API CDSE OData](https://documentation.dataspace.copernicus.eu/APIs/OData.html)
 
 Pour des bandes analytiques exportées manuellement, ajouter un fichier `acquisition.json` dans chaque dossier. Exemple de structure à renseigner avec la provenance réelle :
 
@@ -94,21 +83,13 @@ Employer `reflectance` uniquement pour des bandes déjà calibrées en unités p
 
 ### Notebooks
 
-Ouvrir les notebooks dans Jupyter avec l’interpréteur du module. Pour un lancement non interactif, depuis le module :
+Ouvrir les notebooks dans Jupyter avec l’interpréteur du module et des chemins de démonstration isolés. Définir `GW_DATA_DIR` vers une copie des entrées et `GW_OUTPUT_DIR` vers un nouveau dossier. Exécuter 01 puis 02, et choisir `HISTORICAL_REPLAY` ou `SYNTHETIC_TEST` dans les paramètres de 03. Le parcours automatisé emploie `nbclient` et vérifie aussi la répétition de 01 → 02.
 
-```powershell
-& $py -m nbconvert --to notebook --execute notebooks/01_exploration_data.ipynb --output-dir outputs/validation
-& $py -m nbconvert --to notebook --execute notebooks/02_burn_severity.ipynb --output-dir outputs/validation
-$env:GW_ALERT_MODE = 'HISTORICAL_REPLAY'
-& $py -m nbconvert --to notebook --execute notebooks/03_fire_alert.ipynb --output-dir outputs/validation
-Remove-Item Env:GW_ALERT_MODE
-```
-
-Les exports historiques sont dans `data/06-post-incendie-alerte/processed/`, les sorties de dNBR dans `outputs/burn/` et les alertes dans `outputs/alerts/<mode>/`. Les produits sources, bases SQLite, sorties et secrets restent locaux. La première exécution de 02 requiert une paire réelle ou des entrées de validation explicitement synthétiques.
+Les exports historiques sont dans `data/06-post-incendie-alerte/processed/`, les sorties dNBR et six figures dans `outputs/burn/`, et les alertes dans `outputs/alerts/<mode>/`. Les produits sources, bases SQLite, sorties et secrets restent locaux. Pour isoler une réexécution du notebook 02, définir `$env:GW_OUTPUT_DIR = (Join-Path $PWD 'outputs/validation/real_notebook')`, puis retirer cette variable. Les figures sont rendues en mémoire, écrites dans des fichiers temporaires et remplacées une fois le fichier fermé. Si un PNG de destination est bloqué, le journal signale le dossier alternatif et le notebook affiche les chemins effectivement enregistrés. La carte VIIRS utilise le CSV du notebook 01.
 
 ## Résultats et limites
 
-Les 4 362 lignes FIRMS se répartissent en 2 209 NOAA-20 et 2 153 NOAA-21. Les zones pilotes comptent 143 détections à Jendouba nord et 118 à Jebel Bargou. La sélection Bargou compte 107 points de type 0. La chronologie publiée corrobore l’événement et la date d’extinction reste inconnue. Les résultats Sentinel-2 opérationnels et les opérations ArcGIS authentifiées dépendent encore de l’accès externe.
+Les 4 362 lignes FIRMS se répartissent en 2 209 NOAA-20 et 2 153 NOAA-21. La sélection Bargou compte 107 points de type 0. Sur 96 138 pixels dans l’AOI, 95 836 sont valides aux deux dates (99,685868 %). Les 3 833,44 ha classés comprennent **2 090,12 ha de changement potentiellement associé au feu** (dNBR ≥ 0,10), dont **1 290,44 ha** de sévérité indicative modérée forte ou forte. Ces estimations satellitaires demandent une validation indépendante pour établir une superficie brûlée officielle. Les aperçus ArcGIS des deux couches ont été validés localement. La publication et le test SMTP nécessitent une autorisation.
 
 - [Sources et provenance](docs/DATA_SOURCES.md)
 - [Méthodologie et limites scientifiques](docs/METHODOLOGY.md)
@@ -116,3 +97,4 @@ Les 4 362 lignes FIRMS se répartissent en 2 209 NOAA-20 et 2 153 NOAA-21. Les z
 - [Démonstration et plan de présentation](docs/DEMONSTRATION_GUIDE.md)
 - [Rapport final](docs/FINAL_REPORT.md) et [preuves de tests](docs/TEST_REPORT.md)
 - [Matrice de validation](docs/IMPLEMENTATION_STATUS.md)
+- [Clôture post-audit](docs/POST_AUDIT_REMEDIATION.md)
