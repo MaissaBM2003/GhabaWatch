@@ -218,7 +218,7 @@ def import_firms(cfg, csv, zone, utc_start, utc_end, source_url, gaps=None):
     print(f"CSV importé : {destination.name}. Couverture déclarée, lacunes : {len(entry['gaps_local_dates'])} jours.")
 
 
-def normalize_firms(frame, cfg):
+def normalize_firms(frame, cfg, *, processing="standard"):
     frame = frame.copy()
     frame.columns = frame.columns.str.strip().str.lower()
     required = {"latitude", "longitude", "acq_date", "acq_time", "satellite", "instrument", "confidence", "version"}
@@ -228,9 +228,14 @@ def normalize_firms(frame, cfg):
     instrument = frame.instrument.astype(str).str.upper()
     if len(frame) and not (sat.eq(cfg["firms_satellite"]) & instrument.eq("VIIRS")).all():
         raise ValueError("Le CSV doit contenir uniquement le satellite VIIRS configuré (N20 par défaut).")
-    # Un seul niveau de traitement sur toutes les années ; ne pas fusionner NRT et SP.
-    if len(frame) and frame.version.astype(str).str.contains("NRT|URT|RT", case=False).any():
+    # Le chemin historique reste SP ; NRT exige un appel explicite pour un test provisoire.
+    if processing not in {"standard", "nrt"}:
+        raise ValueError("Traitement attendu : standard ou nrt.")
+    realtime = frame.version.astype(str).str.contains("NRT|URT|RT", case=False)
+    if processing == "standard" and realtime.any():
         raise ValueError("Des lignes NRT/RT sont présentes ; utiliser l'archive Standard Processing cohérente.")
+    if processing == "nrt" and len(frame) and not frame.version.astype(str).str.upper().str.endswith("NRT").all():
+        raise ValueError("Le test NRT provisoire exige uniquement des lignes portant le suffixe NRT.")
     times = frame.acq_time.astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(4)
     frame["acquired_utc"] = pd.to_datetime(frame.acq_date.astype(str) + " " + times, format="%Y-%m-%d %H%M", utc=True, errors="raise")
     frame["date_cible"] = frame.acquired_utc.dt.tz_convert(cfg["timezone"]).dt.strftime("%Y-%m-%d")

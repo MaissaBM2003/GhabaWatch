@@ -21,6 +21,9 @@ def main():
     importer.add_argument("--gaps", help="JSON liste de dates locales manquantes (YYYY-MM-DD)")
     exporter = commands.add_parser("export")
     exporter.add_argument("--date")
+    evaluation = commands.add_parser("evaluate-exports", help="Test figé sur exports nationaux SP et NRT, rapports séparés et couverture explicite")
+    evaluation.add_argument("--archive", required=True)
+    evaluation.add_argument("--nrt", required=True)
     args = parser.parse_args()
     cfg = load_config(args.config)
     from . import dataset, export, grid, model, sources
@@ -42,6 +45,9 @@ def main():
         model.train(cfg)
     elif args.command == "test":
         model.test_final(cfg)
+    elif args.command == "evaluate-exports":
+        from .evaluate_exports import run_evaluation
+        run_evaluation(cfg, args.archive, args.nrt)
     elif args.command == "export":
         export.export_date(cfg, args.date)
     elif args.command == "preview-cover":

@@ -89,6 +89,30 @@ Les requêtes sont groupées par point et année ; leur JSON est mis en cache se
 
 ## Apprentissage et évaluation
 
+### Test 2026 sur la demande NASA 863254 (modèle déjà entraîné)
+
+Les deux exports nationaux reçus sont traités séparément par `evaluate-exports`. Cette commande réutilise le modèle, les variables, les mailles et les seuils existants ; elle ne lance jamais `train`. Le NRT est autorisé **uniquement** dans ce chemin de test provisoire ; les imports et l'apprentissage historiques restent réservés au standard.
+
+Depuis la racine, avec l'environnement existant :
+
+```powershell
+Set-Location C:\Users\karou\GhabaWatch
+$py = (Resolve-Path .\.venv-ia\Scripts\python.exe).Path
+Set-Location .\modules\risque_ia
+& $py -m risque_ia evaluate-exports --archive ../../data/risque_ia/raw/firms/manual/fire_archive_J1V-C2_863254.csv --nrt ../../data/risque_ia/raw/firms/manual/fire_nrt_J1V-C2_863254.csv
+& $py -m pytest -q --basetemp outputs/pytest-evaluation
+```
+
+La confirmation NASA fournie par Hadil indique Tunisie, 1er juin–31 octobre 2026, source `jpss1-viirs-c2`, sans fuseau ni bornes spécifiques SP/NRT. Le standard contient des points nationaux chaque date UTC du 1er juin au 31 août ; le NRT, chaque date du 1er septembre au 31 octobre. **Ces dates de détection ne sont pas un calendrier de disponibilité instrumentale.** L'évaluation suppose explicitement que chaque journée UTC représentée dans l'export national est exportée complètement. Aucun zéro n'est créé pour les journées nationales absentes. L'absence de point dans une zone un jour représenté dans le fichier national signifie « aucune détection retenue dans l'export », sans prouver l'absence de feu.
+
+Pour exiger des journées locales complètes, le 1er juin Tunis reste inconnu faute d'information sur le 31 mai UTC. Le test standard est **partiel**, du **2 juin au 31 août** (91 jours, métriques conditionnelles à l'hypothèse d'export complet). Le cumul **provisoire SP+NRT** va du **2 juin au 31 octobre** (152 jours), avec le 1er septembre traversant la frontière SP/NRT. Le NRT seul ne suffit pas à couvrir la première heure locale du 1er septembre. La complétude intrajournalière et les interruptions satellitaires ne sont pas certifiées par les CSV. Le champ `type`, absent du NRT, ne permet pas le même filtrage végétation que pour le standard ; cela limite aussi la comparaison entre périodes.
+
+Les points sont dédupliqués par position/date-heure/satellite avec priorité au SP, y compris lorsqu'un point SP est ensuite rejeté par les filtres. Plusieurs points dans la même maille le même jour ne créent qu'une cible positive. Le rapport conserve les inconnues comme valeurs nulles et distingue trois périmètres : standard partiel, cumul provisoire, et extension septembre–octobre seulement.
+
+Sorties : `outputs/test_final.json` (**standard partiel conditionnel**), `outputs/test_provisoire_2026.json`, et `outputs/evaluation_863254/` avec inspection des CSV, couverture journalière, scores/cibles avec inconnues, résultats détaillés, tableau des mailles observées le 28 août et GeoJSON d'observations séparé. Les tables historiques et les fichiers de carte existants restent inchangés ; les anciens manifests « sans données 2026 » restent donc des preuves de l'état historique, pas la source de cette nouvelle commande. Les résultats versionnables sont dans [docs/resultats_test_863254.json](docs/resultats_test_863254.json) et leur interprétation dans le [bilan](docs/BILAN.md#résultats-après-réception-de-la-demande-nasa-863254).
+
+### Commandes historiques de préparation et entraînement
+
 ```powershell
 & $py -m risque_ia train
 & $py -m risque_ia test
